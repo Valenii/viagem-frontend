@@ -14,9 +14,9 @@ export class ApiError extends Error {
 }
 
 function messageFrom(data: unknown) {
-  if (typeof data === 'object' && data !== null && 'message' in data) {
-    const { message } = data
-    if (typeof message === 'string' && message.trim()) return message
+  if (typeof data === 'object' && data !== null && 'error' in data) {
+    const { error } = data
+    if (typeof error === 'string' && error.trim()) return error
   }
   return GENERIC_MESSAGE
 }

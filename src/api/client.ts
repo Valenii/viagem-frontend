@@ -22,7 +22,9 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
-    if (isAxiosError(error) && error.response?.status === 401) onUnauthorized()
+    if (isAxiosError(error) && error.response?.status === 401 && error.config?.headers.Authorization) {
+      onUnauthorized()
+    }
     return Promise.reject(toApiError(error))
   },
 )
