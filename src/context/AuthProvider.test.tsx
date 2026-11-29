@@ -1,7 +1,9 @@
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { apiClient } from '../api/client.ts'
 import { useAuth } from '../hooks/useAuth.ts'
+import { respondWith } from '../test/apiMock.ts'
 import { AuthProvider } from './AuthProvider.tsx'
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -37,6 +39,17 @@ describe('AuthProvider', () => {
     expect(localStorage.getItem('viagem-token')).toBe('token-nuevo')
 
     act(() => result.current.logout())
+    expect(result.current.isAuthenticated).toBe(false)
+    expect(localStorage.getItem('viagem-token')).toBeNull()
+  })
+
+  it('cierra la sesión si un pedido con token responde 401', async () => {
+    localStorage.setItem('viagem-token', 'token-vencido')
+    respondWith(401, { error: 'Token inválido o vencido' })
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    await act(() => apiClient.get('/auth/me').catch(() => {}))
+
     expect(result.current.isAuthenticated).toBe(false)
     expect(localStorage.getItem('viagem-token')).toBeNull()
   })
