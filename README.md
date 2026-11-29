@@ -33,6 +33,7 @@ La billetera reúne el saldo de cada moneda (**ARS, USD y EUR**), muestra la tas
 git clone https://github.com/Valenii/viagem-frontend.git
 cd viagem-frontend
 npm install
+cp .env.example .env
 npm run dev
 ```
 
@@ -98,6 +99,15 @@ React Router (modo declarativo): `BrowserRouter` en `src/main.tsx` y las rutas e
 - Rutas protegidas (`src/routes/ProtectedRoute.tsx`): sin sesión, Inicio, Operar, Historial y Asistente llevan a `/login`, y guardan en `state.from` la ruta a la que se quería ir.
 - Rutas públicas (`src/routes/PublicOnlyRoute.tsx`): con sesión, `/login` y `/register` llevan a `/`.
 - Para probar con sesión mientras no hay formulario de login: en la consola del navegador, `localStorage.setItem('viagem-token', 'prueba')` y recargar.
+
+## API
+
+- **Configuración:** copiar `.env.example` como `.env`. `VITE_API_URL` es la dirección del back sin barra final (local: `http://localhost:3000`). El `.env` nunca se sube.
+- **Cliente:** `src/api/client.ts` es el único archivo que importa axios. Pone la URL del back, un tiempo máximo de 10 segundos y el token en cada pedido.
+- **Errores:** todo pedido que falla devuelve un `ApiError` con `message` (en español, listo para mostrar en un `Notice`) y `status` (`null` si no hubo respuesta del servidor).
+- **Sesión vencida:** si un pedido con token responde 401, se cierra la sesión y se vuelve a Ingresar. Un 401 sin token (por ejemplo, contraseña incorrecta) solo devuelve el error.
+- **Services:** uno por tema en `src/api/services/`. Llaman a `apiClient` y devuelven los datos. Las páginas usan los services, nunca axios.
+- **Tests:** `respondWith(status, data)` y `failWithoutResponse()` (`src/test/apiMock.ts`) simulan las respuestas del back.
 
 ## Flujo de trabajo
 
