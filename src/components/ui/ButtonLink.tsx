@@ -8,12 +8,13 @@ export interface ButtonLinkProps {
   variant?: ButtonProps['variant']
   size?: ButtonProps['size']
   fullWidth?: boolean
+  className?: string
   children: ReactNode
 }
 
-export function ButtonLink({ to, variant, size, fullWidth, children }: ButtonLinkProps) {
+export function ButtonLink({ to, variant, size, fullWidth, className, children }: ButtonLinkProps) {
   return (
-    <Link to={to} className={buttonClasses({ variant, size, fullWidth })}>
+    <Link to={to} className={buttonClasses({ variant, size, fullWidth, className })}>
       {children}
     </Link>
   )

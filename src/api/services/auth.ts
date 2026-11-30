@@ -11,3 +11,8 @@ export async function login(values: LoginValues) {
 export async function register(values: RegisterValues) {
   await apiClient.post('/auth/register', values)
 }
+
+export async function getMe() {
+  const { data } = await apiClient.get<{ user: AuthUser }>('/auth/me')
+  return data.user
+}

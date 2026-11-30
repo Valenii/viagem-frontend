@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
 import { tokenStorage } from './api/tokenStorage.ts'
 import { AuthProvider } from './context/AuthProvider.tsx'
+import { respondWith } from './test/apiMock.ts'
 
 function renderAt(path: string, { loggedIn }: { loggedIn: boolean }) {
   if (loggedIn) {
@@ -26,10 +27,11 @@ function expectPage(title: string) {
 describe('App', () => {
   beforeEach(() => {
     localStorage.clear()
+    respondWith(200, { user: { id: '1', firstName: 'Ana', lastName: 'Pérez', email: 'ana@mail.com' } })
   })
 
   it.each([
-    ['/dashboard', 'Inicio'],
+    ['/dashboard', 'Dashboard'],
     ['/trade', 'Operar'],
     ['/history', 'Historial'],
     ['/assistant', 'Asistente'],
@@ -57,7 +59,7 @@ describe('App', () => {
   it.each(['/login', '/register'])('con sesión, %s lleva a Inicio', (path) => {
     renderAt(path, { loggedIn: true })
 
-    expectPage('Inicio')
+    expectPage('Dashboard')
   })
 
   it.each([false, true])('en / muestra la landing (con sesión: %s)', (loggedIn) => {

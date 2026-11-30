@@ -1,0 +1,73 @@
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { failWithoutResponse, respondWith } from '../test/apiMock.ts'
+import { Home } from './Home.tsx'
+
+const meResponse = {
+  user: { id: '1', firstName: 'Ana', lastName: 'Pérez', email: 'ana@mail.com' },
+}
+
+function renderHome() {
+  render(
+    <MemoryRouter>
+      <Home />
+    </MemoryRouter>,
+  )
+}
+
+describe('Home', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-30T18:00:00-03:00'))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('saluda con el nombre que devuelve /auth/me', async () => {
+    const adapter = respondWith(200, meResponse)
+    renderHome()
+
+    expect(await screen.findByText('Hola, Ana')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
+    expect(adapter.mock.calls[0][0].url).toBe('/auth/me')
+  })
+
+  it('si /auth/me falla saluda sin nombre', async () => {
+    failWithoutResponse()
+    renderHome()
+
+    expect(await screen.findByText('Hola')).toBeInTheDocument()
+  })
+
+  it('muestra el saldo total, las monedas y las tasas', async () => {
+    respondWith(200, meResponse)
+    renderHome()
+
+    expect(await screen.findByText('USD 1.000,00')).toBeInTheDocument()
+    expect(screen.getByText('Dólar estadounidense')).toBeInTheDocument()
+    expect(screen.getByText('Euro')).toBeInTheDocument()
+    expect(screen.getByText('Peso argentino')).toBeInTheDocument()
+    expect(screen.getByText('1.552,64 ARS')).toBeInTheDocument()
+  })
+
+  it('los botones de operar y el historial llevan a sus páginas', async () => {
+    respondWith(200, meResponse)
+    renderHome()
+
+    for (const name of ['Comprar', 'Vender', 'Intercambiar']) {
+      expect(await screen.findByRole('link', { name })).toHaveAttribute('href', '/trade')
+    }
+    expect(screen.getByRole('link', { name: 'Ver todo el historial' })).toHaveAttribute('href', '/history')
+  })
+
+  it('los movimientos de hoy dicen "Hoy" y los anteriores muestran la fecha completa', async () => {
+    respondWith(200, meResponse)
+    renderHome()
+
+    expect(await screen.findAllByText(/^Hoy \d{2}:\d{2}$/)).toHaveLength(2)
+    expect(screen.getByText(/^29\/11\/2026 \d{2}:\d{2}$/)).toBeInTheDocument()
+  })
+})
