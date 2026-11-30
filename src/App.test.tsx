@@ -62,8 +62,9 @@ describe('App', () => {
   it.each([false, true])('en / muestra la landing (con sesión: %s)', (loggedIn) => {
     renderAt('/', { loggedIn })
 
-    expectPage('Viagem')
-    expect(screen.getByRole('link', { name: 'Crear cuenta gratis' })).toHaveAttribute('href', '/register')
+    expectPage('Viajá con tu plata, en la moneda que necesites')
+    const [createAccountLink] = screen.getAllByRole('link', { name: 'Crear cuenta gratis' })
+    expect(createAccountLink).toHaveAttribute('href', '/register')
   })
 
   it('al cerrar sesión borra el token y lleva a Ingresar', async () => {
