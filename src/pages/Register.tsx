@@ -1,21 +1,21 @@
 import { useState } from 'react'
-import { RegisterForm } from '../components/auth/RegisterForm'
-
-function fakeRequest() {
-  return new Promise<void>((_resolve, reject) => {
-    setTimeout(() => reject(new Error('Sin conexión con el servidor')), 1000)
-  })
-}
+import { useNavigate } from 'react-router'
+import { toApiError } from '../api/errors.ts'
+import { register } from '../api/services/auth.ts'
+import { RegisterForm } from '../components/auth/RegisterForm.tsx'
+import type { RegisterValues } from '../types/auth.ts'
 
 export function Register() {
+  const navigate = useNavigate()
   const [error, setError] = useState<string>()
 
-  async function handleSubmit() {
+  async function handleSubmit(values: RegisterValues) {
     setError(undefined)
     try {
-      await fakeRequest()
-    } catch {
-      setError('No pudimos crear tu cuenta. Probá de nuevo en un rato.')
+      await register(values)
+      navigate('/login', { state: { registered: true } })
+    } catch (requestError) {
+      setError(toApiError(requestError).message)
     }
   }
 
