@@ -28,7 +28,7 @@ describe('App', () => {
   })
 
   it.each([
-    ['/', 'Inicio'],
+    ['/dashboard', 'Inicio'],
     ['/trade', 'Operar'],
     ['/history', 'Historial'],
     ['/assistant', 'Asistente'],
@@ -47,7 +47,7 @@ describe('App', () => {
     expectPage(title)
   })
 
-  it.each(['/', '/trade', '/history', '/assistant'])('sin sesión, %s lleva a Ingresar', (path) => {
+  it.each(['/dashboard', '/trade', '/history', '/assistant'])('sin sesión, %s lleva a Ingresar', (path) => {
     renderAt(path, { loggedIn: false })
 
     expectPage('Ingresar')
@@ -59,8 +59,15 @@ describe('App', () => {
     expectPage('Inicio')
   })
 
+  it.each([false, true])('en / muestra la landing (con sesión: %s)', (loggedIn) => {
+    renderAt('/', { loggedIn })
+
+    expectPage('Viagem')
+    expect(screen.getByRole('link', { name: 'Crear cuenta gratis' })).toHaveAttribute('href', '/register')
+  })
+
   it('al cerrar sesión borra el token y lleva a Ingresar', async () => {
-    renderAt('/', { loggedIn: true })
+    renderAt('/dashboard', { loggedIn: true })
 
     const [logoutButton] = screen.getAllByRole('button', { name: 'Cerrar sesión' })
     await userEvent.click(logoutButton)

@@ -27,7 +27,7 @@ describe('AppLayout', () => {
   it('tiene los 4 links con su href', () => {
     renderAppLayout()
     const nav = screen.getByRole('navigation', { name: 'Navegación principal' })
-    expect(within(nav).getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/')
+    expect(within(nav).getByRole('link', { name: 'Inicio' })).toHaveAttribute('href', '/dashboard')
     expect(within(nav).getByRole('link', { name: 'Operar' })).toHaveAttribute('href', '/trade')
     expect(within(nav).getByRole('link', { name: 'Historial' })).toHaveAttribute('href', '/history')
     expect(within(nav).getByRole('link', { name: 'Asistente' })).toHaveAttribute('href', '/assistant')

@@ -21,7 +21,7 @@ const iconProps = {
 
 const navItems: { to: string; label: string; icon: ReactNode }[] = [
   {
-    to: '/',
+    to: '/dashboard',
     label: 'Inicio',
     icon: (
       <svg {...iconProps}>
@@ -83,7 +83,6 @@ export function AppLayout({ onLogout }: AppLayoutProps) {
             <NavLink
               key={item.to}
               to={item.to}
-              end={item.to === '/'}
               className={({ isActive }) =>
                 `flex h-11 items-center gap-3 rounded-full px-4 text-sm font-semibold ${focusRing} ${
                   isActive ? 'bg-hero-sub text-on-hero' : 'text-hero-muted hover:bg-hero-sub'
@@ -135,7 +134,6 @@ export function AppLayout({ onLogout }: AppLayoutProps) {
             <li key={item.to} className="flex-1">
               <NavLink
                 to={item.to}
-                end={item.to === '/'}
                 className={({ isActive }) =>
                   `flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium ${focusRing} ${
                     isActive ? 'text-primary' : 'text-muted'
