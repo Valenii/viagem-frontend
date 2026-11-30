@@ -3,6 +3,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../App.tsx'
+import { tokenStorage } from '../api/tokenStorage.ts'
 import { AuthProvider } from '../context/AuthProvider.tsx'
 import { failWithoutResponse, respondWith } from '../test/apiMock.ts'
 
@@ -40,7 +41,7 @@ describe('Login', () => {
     await fillAndSubmit(user)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Inicio' })).toBeInTheDocument()
-    expect(localStorage.getItem('viagem-token')).toBe('token-de-prueba')
+    expect(tokenStorage.get()).toBe('token-de-prueba')
     expect(adapter.mock.calls[0][0].url).toBe('/auth/login')
     expect(JSON.parse(adapter.mock.calls[0][0].data)).toEqual({
       email: 'ana@mail.com',
@@ -65,7 +66,7 @@ describe('Login', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Email o contraseña incorrectos')
     expect(screen.getByRole('heading', { level: 1, name: 'Ingresar' })).toBeInTheDocument()
-    expect(localStorage.getItem('viagem-token')).toBeNull()
+    expect(tokenStorage.get()).toBeNull()
   })
 
   it('sin conexión avisa que no se pudo conectar', async () => {

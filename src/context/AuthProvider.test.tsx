@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { apiClient } from '../api/client.ts'
+import { tokenStorage } from '../api/tokenStorage.ts'
 import { useAuth } from '../hooks/useAuth.ts'
 import { respondWith } from '../test/apiMock.ts'
 import { AuthProvider } from './AuthProvider.tsx'
@@ -23,7 +24,7 @@ describe('AuthProvider', () => {
   })
 
   it('arranca con sesión si hay un token guardado', () => {
-    localStorage.setItem('viagem-token', 'token-de-prueba')
+    tokenStorage.set('token-de-prueba')
 
     const { result } = renderHook(() => useAuth(), { wrapper })
 
@@ -36,22 +37,22 @@ describe('AuthProvider', () => {
 
     act(() => result.current.signIn('token-nuevo'))
     expect(result.current.isAuthenticated).toBe(true)
-    expect(localStorage.getItem('viagem-token')).toBe('token-nuevo')
+    expect(tokenStorage.get()).toBe('token-nuevo')
 
     act(() => result.current.logout())
     expect(result.current.isAuthenticated).toBe(false)
-    expect(localStorage.getItem('viagem-token')).toBeNull()
+    expect(tokenStorage.get()).toBeNull()
   })
 
   it('cierra la sesión si un pedido con token responde 401', async () => {
-    localStorage.setItem('viagem-token', 'token-vencido')
+    tokenStorage.set('token-vencido')
     respondWith(401, { error: 'Token inválido o vencido' })
     const { result } = renderHook(() => useAuth(), { wrapper })
 
     await act(() => apiClient.get('/auth/me').catch(() => {}))
 
     expect(result.current.isAuthenticated).toBe(false)
-    expect(localStorage.getItem('viagem-token')).toBeNull()
+    expect(tokenStorage.get()).toBeNull()
   })
 
   it('useAuth fuera de AuthProvider avisa con un error', () => {

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { failWithoutResponse, respondWith } from '../test/apiMock.ts'
 import { apiClient, setUnauthorizedHandler } from './client.ts'
 import { ApiError } from './errors.ts'
+import { tokenStorage } from './tokenStorage.ts'
 
 async function requestError(): Promise<ApiError> {
   try {
@@ -27,7 +28,7 @@ describe('apiClient', () => {
   })
 
   it('con token guardado manda el header Authorization', async () => {
-    localStorage.setItem('viagem-token', 'token-de-prueba')
+    tokenStorage.set('token-de-prueba')
     const adapter = respondWith(200)
 
     await apiClient.get('/auth/me')
@@ -44,7 +45,7 @@ describe('apiClient', () => {
   })
 
   it('un 401 con token cierra la sesión', async () => {
-    localStorage.setItem('viagem-token', 'token-vencido')
+    tokenStorage.set('token-vencido')
     respondWith(401, { error: 'Token inválido o vencido' })
 
     await requestError()
@@ -61,7 +62,7 @@ describe('apiClient', () => {
   })
 
   it('otro error no cierra la sesión', async () => {
-    localStorage.setItem('viagem-token', 'token-de-prueba')
+    tokenStorage.set('token-de-prueba')
     respondWith(500)
 
     await requestError()

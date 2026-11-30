@@ -107,9 +107,15 @@ export function Landing() {
               <ButtonLink to="/register" variant="accent" size="lg">
                 Crear cuenta gratis
               </ButtonLink>
-              <ButtonLink to="/login" variant="on-hero" size="lg">
-                Ya tengo cuenta
-              </ButtonLink>
+              {isAuthenticated ? (
+                <ButtonLink to="/dashboard" variant="on-hero" size="lg">
+                  Ir a mi billetera
+                </ButtonLink>
+              ) : (
+                <ButtonLink to="/login" variant="on-hero" size="lg">
+                  Ya tengo cuenta
+                </ButtonLink>
+              )}
             </div>
           </Card>
         </div>
@@ -184,8 +190,11 @@ export function Landing() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-8 sm:flex-row sm:justify-between lg:px-8">
           <Logo withText size={32} />
-          <Link to="/login" className="text-sm font-semibold text-primary">
-            Ingresar
+          <Link
+            to={isAuthenticated ? '/dashboard' : '/login'}
+            className="text-sm font-semibold text-primary"
+          >
+            {isAuthenticated ? 'Ir a mi billetera' : 'Ingresar'}
           </Link>
           <p className="text-sm text-muted">© 2026 Viagem</p>
         </div>
