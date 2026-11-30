@@ -1,40 +1,25 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { setUnauthorizedHandler } from '../api/client.ts'
+import { tokenStorage } from '../api/tokenStorage.ts'
 import { AuthContext } from './authContext.ts'
 
-const TOKEN_KEY = 'viagem-token'
-
-function readToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY)
-  } catch {
-    return null
-  }
-}
-
-function writeToken(token: string | null) {
-  try {
-    if (token) {
-      localStorage.setItem(TOKEN_KEY, token)
-    } else {
-      localStorage.removeItem(TOKEN_KEY)
-    }
-  } catch {
-    return
-  }
-}
-
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(readToken)
+  const [token, setToken] = useState<string | null>(tokenStorage.get)
 
   const signIn = useCallback((newToken: string) => {
-    writeToken(newToken)
+    tokenStorage.set(newToken)
     setToken(newToken)
   }, [])
 
   const logout = useCallback(() => {
-    writeToken(null)
+    tokenStorage.clear()
     setToken(null)
   }, [])
+
+  useEffect(() => {
+    setUnauthorizedHandler(logout)
+    return () => setUnauthorizedHandler(() => {})
+  }, [logout])
 
   const value = useMemo(
     () => ({ token, isAuthenticated: token !== null, signIn, logout }),
