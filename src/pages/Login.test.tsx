@@ -34,13 +34,13 @@ describe('Login', () => {
     localStorage.clear()
   })
 
-  it('con datos correctos guarda el token y lleva a Inicio', async () => {
+  it('con datos correctos guarda el token y lleva al Dashboard', async () => {
     const adapter = respondWith(200, loginResponse)
     const user = renderLogin()
 
     await fillAndSubmit(user)
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Inicio' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dashboard' })).toBeInTheDocument()
     expect(tokenStorage.get()).toBe('token-de-prueba')
     expect(adapter.mock.calls[0][0].url).toBe('/auth/login')
     expect(JSON.parse(adapter.mock.calls[0][0].data)).toEqual({
