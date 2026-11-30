@@ -21,8 +21,8 @@ describe('AuthLayout', () => {
     expect(screen.getByText('Página de prueba')).toBeInTheDocument()
   })
 
-  it('muestra el aviso de operaciones simuladas', () => {
+  it('no muestra el aviso de operaciones simuladas', () => {
     renderAuthLayout()
-    expect(screen.getByText('Operaciones simuladas: no se usa dinero real.')).toBeInTheDocument()
+    expect(screen.queryByText(/operaciones simuladas/i)).not.toBeInTheDocument()
   })
 })

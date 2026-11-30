@@ -4,8 +4,8 @@ import { Notice } from './Notice.tsx'
 
 describe('Notice', () => {
   it('muestra el texto', () => {
-    render(<Notice>Operaciones simuladas</Notice>)
-    expect(screen.getByText('Operaciones simuladas')).toBeInTheDocument()
+    render(<Notice>Cuenta creada. Ya podés ingresar.</Notice>)
+    expect(screen.getByText('Cuenta creada. Ya podés ingresar.')).toBeInTheDocument()
   })
 
   it('el de error tiene role="alert"', () => {

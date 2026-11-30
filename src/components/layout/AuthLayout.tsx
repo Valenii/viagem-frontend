@@ -1,6 +1,5 @@
 import { Outlet } from 'react-router'
 import { Logo } from '../ui/Logo.tsx'
-import { Notice } from '../ui/Notice.tsx'
 import { ThemeToggle } from '../ui/ThemeToggle.tsx'
 
 export function AuthLayout() {
@@ -13,9 +12,6 @@ export function AuthLayout() {
       <main className="mx-auto w-full max-w-md flex-1 px-4">
         <Outlet />
       </main>
-      <footer className="mx-auto w-full max-w-md px-4 py-6">
-        <Notice>Operaciones simuladas: no se usa dinero real.</Notice>
-      </footer>
     </div>
   )
 }
