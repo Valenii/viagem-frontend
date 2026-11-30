@@ -1,15 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { Button } from '../ui/Button'
-import { Input } from '../ui/Input'
-import { Loading } from '../ui/Loading'
-import { Notice } from '../ui/Notice'
-import {
-  checkPassword,
-  validateRegister,
-  type RegisterFormValues,
-  type RegisterValues,
-} from './validation'
+import { Button } from '../ui/Button.tsx'
+import { Input } from '../ui/Input.tsx'
+import { Loading } from '../ui/Loading.tsx'
+import { Notice } from '../ui/Notice.tsx'
+import type { RegisterValues } from '../../types/auth.ts'
+import { checkPassword, validateRegister, type RegisterFormValues } from './validation.ts'
 
 export type RegisterFormProps = {
   onSubmit: (values: RegisterValues) => Promise<void>
@@ -64,8 +60,8 @@ export function RegisterForm({ onSubmit, error }: RegisterFormProps) {
     setTouched(allTouched)
     if (Object.keys(errors).length > 0) return
     const data: RegisterValues = {
-      firstName: values.firstName,
-      lastName: values.lastName,
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
       email: values.email,
       password: values.password,
     }

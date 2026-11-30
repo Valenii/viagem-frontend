@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { RegisterForm } from './RegisterForm'
+import { RegisterForm } from './RegisterForm.tsx'
 
 function renderRegisterForm() {
   const onSubmit = vi.fn().mockResolvedValue(undefined)
@@ -49,6 +49,19 @@ describe('RegisterForm', () => {
     expect(screen.getByText('Ingresá una contraseña')).toBeInTheDocument()
     expect(screen.getByText('Repetí la contraseña')).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('envía el nombre y el apellido sin espacios de más', async () => {
+    const { user, onSubmit } = renderRegisterForm()
+    await user.type(screen.getByLabelText('Nombre'), '  Ana ')
+    await user.type(screen.getByLabelText('Apellido'), ' Pérez  ')
+    await user.type(screen.getByLabelText('Email'), 'ana@mail.com')
+    await user.type(screen.getByLabelText('Contraseña'), 'clave123')
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'clave123')
+    await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ firstName: 'Ana', lastName: 'Pérez' }),
+    )
   })
 
   it('envía los datos correctos sin confirmPassword', async () => {
