@@ -1,11 +1,4 @@
-export type LoginValues = { email: string; password: string }
-
-export type RegisterValues = {
-  firstName: string
-  lastName: string
-  email: string
-  password: string
-}
+import type { LoginValues, RegisterValues } from '../../types/auth.ts'
 
 export type RegisterFormValues = RegisterValues & { confirmPassword: string }
 

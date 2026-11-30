@@ -4,7 +4,8 @@ import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Loading } from '../ui/Loading'
 import { Notice } from '../ui/Notice'
-import { validateLogin, type LoginValues } from './validation'
+import type { LoginValues } from '../../types/auth.ts'
+import { validateLogin } from './validation'
 
 export type LoginFormProps = {
   onSubmit: (values: LoginValues) => Promise<void>

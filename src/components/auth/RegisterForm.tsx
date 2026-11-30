@@ -4,12 +4,8 @@ import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 import { Loading } from '../ui/Loading'
 import { Notice } from '../ui/Notice'
-import {
-  checkPassword,
-  validateRegister,
-  type RegisterFormValues,
-  type RegisterValues,
-} from './validation'
+import type { RegisterValues } from '../../types/auth.ts'
+import { checkPassword, validateRegister, type RegisterFormValues } from './validation'
 
 export type RegisterFormProps = {
   onSubmit: (values: RegisterValues) => Promise<void>
