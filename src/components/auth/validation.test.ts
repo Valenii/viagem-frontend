@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkPassword, validateLogin, validateRegister } from './validation'
+import { checkPassword, validateLogin, validateRegister } from './validation.ts'
 
 const validRegister = {
   firstName: 'Ana',

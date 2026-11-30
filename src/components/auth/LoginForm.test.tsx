@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { LoginForm, type LoginFormProps } from './LoginForm'
+import { LoginForm, type LoginFormProps } from './LoginForm.tsx'
 
 function renderLoginForm(props: Partial<LoginFormProps> = {}) {
   const onSubmit = props.onSubmit ?? vi.fn().mockResolvedValue(undefined)

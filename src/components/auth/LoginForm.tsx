@@ -1,11 +1,11 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { Button } from '../ui/Button'
-import { Input } from '../ui/Input'
-import { Loading } from '../ui/Loading'
-import { Notice } from '../ui/Notice'
+import { Button } from '../ui/Button.tsx'
+import { Input } from '../ui/Input.tsx'
+import { Loading } from '../ui/Loading.tsx'
+import { Notice } from '../ui/Notice.tsx'
 import type { LoginValues } from '../../types/auth.ts'
-import { validateLogin } from './validation'
+import { validateLogin } from './validation.ts'
 
 export type LoginFormProps = {
   onSubmit: (values: LoginValues) => Promise<void>
