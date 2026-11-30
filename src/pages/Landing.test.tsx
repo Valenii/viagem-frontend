@@ -1,12 +1,13 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { tokenStorage } from '../api/tokenStorage.ts'
 import { AuthProvider } from '../context/AuthProvider.tsx'
 import { Landing } from './Landing.tsx'
 
 function renderLanding({ loggedIn }: { loggedIn: boolean }) {
   if (loggedIn) {
-    localStorage.setItem('viagem-token', 'token-de-prueba')
+    tokenStorage.set('token-de-prueba')
   }
   render(
     <MemoryRouter>

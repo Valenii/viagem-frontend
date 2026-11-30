@@ -3,11 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from './App.tsx'
+import { tokenStorage } from './api/tokenStorage.ts'
 import { AuthProvider } from './context/AuthProvider.tsx'
 
 function renderAt(path: string, { loggedIn }: { loggedIn: boolean }) {
   if (loggedIn) {
-    localStorage.setItem('viagem-token', 'token-de-prueba')
+    tokenStorage.set('token-de-prueba')
   }
   render(
     <MemoryRouter initialEntries={[path]}>
@@ -74,7 +75,7 @@ describe('App', () => {
     await userEvent.click(logoutButton)
 
     expectPage('Ingresar')
-    expect(localStorage.getItem('viagem-token')).toBeNull()
+    expect(tokenStorage.get()).toBeNull()
   })
 
   it('en una ruta que no existe muestra la página de no encontrada', () => {
