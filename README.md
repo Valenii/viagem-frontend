@@ -95,10 +95,11 @@ React Router (modo declarativo): `BrowserRouter` en `src/main.tsx` y las rutas e
 ## Sesión
 
 - `AuthProvider` (`src/context/`) guarda el token JWT en `localStorage` con la clave `viagem-token`. Se lee con `useAuth()` (`src/hooks/useAuth.ts`): `token`, `isAuthenticated`, `signIn(token)` y `logout()`.
-- `signIn` solo guarda la sesión. La llamada al back para obtener el token va en un service, que después llama a `signIn`.
+- **Ingresar:** `login()` (`src/api/services/auth.ts`) pide el token al back y `signIn(token)` lo guarda. La página no navega: `PublicOnlyRoute` ve la sesión nueva y lleva a la ruta guardada en `state.from` (o a `/`).
+- **Crear cuenta:** `register()` no devuelve token (el back responde igual aunque el email ya exista), así que lleva a Ingresar con el aviso "Cuenta creada".
 - Rutas protegidas (`src/routes/ProtectedRoute.tsx`): sin sesión, Inicio, Operar, Historial y Asistente llevan a `/login`, y guardan en `state.from` la ruta a la que se quería ir.
-- Rutas públicas (`src/routes/PublicOnlyRoute.tsx`): con sesión, `/login` y `/register` llevan a `/`.
-- Para probar con sesión mientras no hay formulario de login: en la consola del navegador, `localStorage.setItem('viagem-token', 'prueba')` y recargar.
+- Rutas públicas (`src/routes/PublicOnlyRoute.tsx`): con sesión, `/login` y `/register` llevan a la ruta de `state.from`, o a `/`.
+- Para probar con sesión mientras el back no esté deployado: en la consola del navegador, `localStorage.setItem('viagem-token', 'prueba')` y recargar.
 
 ## API
 
