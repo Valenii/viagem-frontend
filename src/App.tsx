@@ -5,6 +5,7 @@ import { useAuth } from './hooks/useAuth.ts'
 import { Assistant } from './pages/Assistant.tsx'
 import { History } from './pages/History.tsx'
 import { Home } from './pages/Home.tsx'
+import { Landing } from './pages/Landing.tsx'
 import { Login } from './pages/Login.tsx'
 import { NotFound } from './pages/NotFound.tsx'
 import { Register } from './pages/Register.tsx'
@@ -17,6 +18,7 @@ export default function App() {
 
   return (
     <Routes>
+      <Route path="/" element={<Landing />} />
       <Route element={<PublicOnlyRoute />}>
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
@@ -25,7 +27,7 @@ export default function App() {
       </Route>
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout onLogout={logout} />}>
-          <Route path="/" element={<Home />} />
+          <Route path="/dashboard" element={<Home />} />
           <Route path="/trade" element={<Trade />} />
           <Route path="/history" element={<History />} />
           <Route path="/assistant" element={<Assistant />} />
