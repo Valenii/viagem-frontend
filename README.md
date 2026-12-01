@@ -20,18 +20,96 @@ La billetera reúne el saldo de cada moneda (**ARS, USD y EUR**), muestra la tas
 | Capa | Tecnología |
 | --- | --- |
 | Frontend | React + TypeScript + Vite |
+| Estilos | Tailwind CSS v4 |
 | Deploy | Vercel |
 | Testing | Vitest |
 | Backend (repo aparte) | Express + TypeScript + PostgreSQL (Railway), JWT |
 
 ## Cómo correrlo
 
-> Se completa cuando esté inicializado el proyecto de Vite.
+**Requisitos:** Node.js 20.19+ o 22.12+ (lo pide Vite) y npm.
 
 ```bash
+git clone https://github.com/Valenii/viagem-frontend.git
+cd viagem-frontend
 npm install
+cp .env.example .env
 npm run dev
 ```
+
+La app queda en http://localhost:5173.
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo, se recarga al guardar |
+| `npm run build` | Revisa los tipos con TypeScript y genera la versión de producción en `dist/` |
+| `npm run preview` | Sirve lo que quedó en `dist/` para probarlo antes de deployar |
+| `npm run lint` | Revisa el código con oxlint |
+| `npm test` | Corre los tests y se queda mirando: los repite cada vez que guardás |
+| `npm run test:run` | Corre los tests una vez y termina (antes de un commit o en el deploy) |
+
+## Estilos
+
+Tailwind CSS v4, sin `tailwind.config.js`: la configuración está en `src/index.css`.
+
+- **Colores:** usar las clases de la paleta, que cambian solas en modo oscuro.
+  - Violeta: `bg-primary` / `text-on-primary`, `text-primary-strong` (hover)
+  - Violeta suave (avisos, chips): `bg-primary-soft`, `text-on-primary-soft`, `border-primary-soft-line`
+  - Lima, solo para lo que tiene que resaltar: `bg-accent` / `text-on-accent`
+  - Tarjeta violeta y menú lateral: `bg-hero`, `text-on-hero`, `text-hero-muted`, `bg-hero-sub` (botones e inputs adentro), `border-hero-line`
+  - Fondos: `bg-page`, `bg-surface`, `bg-surface-2` (cuadrito de moneda), `bg-track` (fondo de pestañas)
+  - Textos: `text-main`, `text-muted`, `text-faint`
+  - Bordes: `border-line` (tarjetas), `border-line-strong` (inputs)
+  - Deshabilitado: `bg-disabled` / `text-on-disabled`
+  - Estados: `text-success`, `text-error`, `text-warning`, y el aviso `bg-error-soft` / `text-on-error-soft`
+- **Si un color del diseño no está en la lista**, se agrega en `src/index.css` (los dos modos). Nunca un hex suelto como `bg-[#6B3A8A]`.
+- **No usar `dark:`**: el modo oscuro ya está en las variables.
+- **Modo:** sigue al sistema; `data-theme="dark"` o `"light"` en `<html>` lo fuerza.
+- **Tipografías:** Inter (texto, por defecto) e Inter Tight 800 (`font-display`, ya aplicada a `h1`–`h3`). Montos con `tabular-nums`.
+
+## Tests
+
+Vitest + Testing Library, sobre un navegador simulado (jsdom).
+
+- Cada test va **al lado** del archivo que prueba: `App.tsx` → `App.test.tsx`.
+- Buscar los elementos como los ve el usuario (`getByRole`, `getByText`), no por clases CSS.
+- Importar `describe`, `it` y `expect` desde `vitest` (no son globales).
+- Configuración: bloque `test` en `vite.config.ts` y `src/test/setup.ts`.
+
+## Rutas
+
+React Router (modo declarativo): `BrowserRouter` en `src/main.tsx` y las rutas en `src/App.tsx`. Las páginas están en `src/pages/`.
+
+| Ruta | Página | Pantalla |
+| --- | --- | --- |
+| `/` | `Landing` | Presentación de Viagem (pública, con o sin sesión) |
+| `/login` | `Login` | Ingresar |
+| `/register` | `Register` | Crear cuenta |
+| `/dashboard` | `Home` | Inicio |
+| `/trade` | `Trade` | Operar (comprar, vender e intercambiar) |
+| `/history` | `History` | Historial |
+| `/assistant` | `Assistant` | Asistente |
+| cualquier otra | `NotFound` | No encontrada |
+
+`/` queda afuera de los grupos. `/login` y `/register` van en un grupo de rutas y las otras cuatro en otro, para que cada grupo tenga su layout (`AuthLayout` y `AppLayout`). En Vercel, `vercel.json` manda toda ruta a `index.html` (salvo `/api/`), así se puede entrar o recargar en cualquier página.
+
+## Sesión
+
+- `AuthProvider` (`src/context/`) guarda el token JWT en `localStorage` con la clave `viagem-token`. Se lee con `useAuth()` (`src/hooks/useAuth.ts`): `token`, `isAuthenticated`, `signIn(token)` y `logout()`.
+- **Ingresar:** `login()` (`src/api/services/auth.ts`) pide el token al back y `signIn(token)` lo guarda. La página no navega: `PublicOnlyRoute` ve la sesión nueva y lleva a la ruta guardada en `state.from` (o a `/dashboard`).
+- **Crear cuenta:** `register()` no devuelve token (el back responde igual aunque el email ya exista), así que lleva a Ingresar con el aviso "Cuenta creada".
+- Rutas protegidas (`src/routes/ProtectedRoute.tsx`): sin sesión, Inicio, Operar, Historial y Asistente llevan a `/login`, y guardan en `state.from` la ruta a la que se quería ir.
+- Rutas públicas (`src/routes/PublicOnlyRoute.tsx`): con sesión, `/login` y `/register` llevan a la ruta de `state.from`, o a `/dashboard`.
+- Para probar con sesión mientras el back no esté deployado: en la consola del navegador, `localStorage.setItem('viagem-token', 'prueba')` y recargar.
+
+## API
+
+- **Configuración:** copiar `.env.example` como `.env`. `VITE_API_URL` es la dirección del back sin barra final (local: `http://localhost:3000`). El `.env` nunca se sube.
+- **Cliente:** `src/api/client.ts` es el único archivo que importa axios. Pone la URL del back, un tiempo máximo de 10 segundos y el token en cada pedido.
+- **Errores:** todo pedido que falla devuelve un `ApiError` con `message` (en español, listo para mostrar en un `Notice`) y `status` (`null` si no hubo respuesta del servidor).
+- **Sesión vencida:** si un pedido con token responde 401, se cierra la sesión y se vuelve a Ingresar. Un 401 sin token (por ejemplo, contraseña incorrecta) solo devuelve el error.
+- **Services:** uno por tema en `src/api/services/`. Llaman a `apiClient` y devuelven los datos. Las páginas usan los services, nunca axios.
+- **Tests:** `respondWith(status, data)` y `failWithoutResponse()` (`src/test/apiMock.ts`) simulan las respuestas del back.
 
 ## Flujo de trabajo
 
