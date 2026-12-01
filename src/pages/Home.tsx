@@ -6,8 +6,9 @@ import { Amount } from '../components/ui/Amount.tsx'
 import { ButtonLink } from '../components/ui/ButtonLink.tsx'
 import { Card } from '../components/ui/Card.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
+import { MovementList } from '../components/wallet/MovementList.tsx'
 import type { Currency } from '../types/money.ts'
-import type { MovementType, WalletSummary } from '../types/wallet.ts'
+import type { WalletSummary } from '../types/wallet.ts'
 
 const currencyNames: Record<Currency, string> = {
   ARS: 'Peso argentino',
@@ -15,35 +16,10 @@ const currencyNames: Record<Currency, string> = {
   EUR: 'Euro',
 }
 
-const movementLabels: Record<MovementType, string> = {
-  COMPRA: 'Compra',
-  VENTA: 'Venta',
-  INTERCAMBIO: 'Intercambio',
-}
-
 const rateFormatter = new Intl.NumberFormat('es-AR', {
   minimumFractionDigits: 2,
   maximumFractionDigits: 4,
 })
-
-const dayFormatter = new Intl.DateTimeFormat('es-AR', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-})
-
-const timeFormatter = new Intl.DateTimeFormat('es-AR', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-})
-
-function formatMovementDate(value: string, now = new Date()) {
-  const date = new Date(value)
-  const time = timeFormatter.format(date)
-  if (date.toDateString() === now.toDateString()) return `Hoy ${time}`
-  return `${dayFormatter.format(date)} ${time}`
-}
 
 export function Home() {
   const [firstName, setFirstName] = useState<string>()
@@ -120,30 +96,7 @@ export function Home() {
           <div className="grid gap-5 lg:grid-cols-2">
             <Card as="section" className="flex flex-col gap-3 px-6 py-5">
               <h2 className="text-lg">Últimos movimientos</h2>
-              <ul className="flex flex-col">
-                {summary.movements.map((movement) => (
-                  <li
-                    key={movement.id}
-                    className="flex flex-col gap-1.5 border-b border-line py-3 last:border-b-0"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-on-primary-soft">
-                        {movementLabels[movement.type]}
-                      </span>
-                      <span className="text-sm text-muted">
-                        {formatMovementDate(movement.date)}
-                      </span>
-                    </div>
-                    <span className="text-sm font-semibold">
-                      <Amount value={movement.from.amount} currency={movement.from.currency} size="sm" />
-                      {' → '}
-                      <span className="text-primary">
-                        <Amount value={movement.to.amount} currency={movement.to.currency} size="sm" />
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              <MovementList movements={summary.movements} />
               <Link to="/history" className="text-sm font-semibold text-primary">
                 Ver todo el historial
               </Link>
