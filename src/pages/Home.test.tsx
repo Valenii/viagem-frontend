@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { failWithoutResponse, respondWith } from '../test/apiMock.ts'
@@ -35,11 +36,20 @@ describe('Home', () => {
     expect(adapter.mock.calls[0][0].url).toBe('/auth/me')
   })
 
-  it('si /auth/me falla saluda sin nombre', async () => {
+  it('si los datos no cargan, avisa el motivo y Reintentar los vuelve a pedir', async () => {
     failWithoutResponse()
     renderHome()
 
-    expect(await screen.findByText('Hola')).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos cargar tu billetera. No pudimos conectarnos con el servidor. Revisá tu conexión.',
+    )
+    expect(screen.getByText('Hola')).toBeInTheDocument()
+
+    respondWith(200, meResponse)
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findByText('Hola, Ana')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('muestra el saldo total, las monedas y las tasas', async () => {
