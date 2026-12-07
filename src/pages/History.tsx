@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react'
 import { getWalletSummary } from '../api/services/wallet.ts'
 import { Card } from '../components/ui/Card.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
+import { RetryNotice } from '../components/ui/RetryNotice.tsx'
 import { MovementList } from '../components/wallet/MovementList.tsx'
-import type { Movement } from '../types/wallet.ts'
+import { useRequest } from '../hooks/useRequest.ts'
+
+async function loadMovements() {
+  const summary = await getWalletSummary()
+  return summary.movements
+}
 
 export function History() {
-  const [movements, setMovements] = useState<Movement[]>()
-
-  useEffect(() => {
-    getWalletSummary().then((summary) => setMovements(summary.movements))
-  }, [])
+  const { data: movements, error, retry } = useRequest(loadMovements)
 
   return (
     <div className="flex flex-col gap-6">
@@ -19,7 +20,9 @@ export function History() {
         <p className="text-sm text-muted">Todas tus compras, ventas e intercambios</p>
       </div>
 
-      {!movements ? (
+      {error ? (
+        <RetryNotice message={`No pudimos cargar tus movimientos. ${error}`} onRetry={retry} />
+      ) : !movements ? (
         <div className="flex justify-center py-12">
           <Loading label="Cargando tus movimientos" size="lg" />
         </div>

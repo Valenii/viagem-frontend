@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getMe } from '../api/services/auth.ts'
 import { getWalletSummary } from '../api/services/wallet.ts'
@@ -6,9 +5,10 @@ import { Amount } from '../components/ui/Amount.tsx'
 import { ButtonLink } from '../components/ui/ButtonLink.tsx'
 import { Card } from '../components/ui/Card.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
+import { RetryNotice } from '../components/ui/RetryNotice.tsx'
 import { MovementList } from '../components/wallet/MovementList.tsx'
+import { useRequest } from '../hooks/useRequest.ts'
 import type { Currency } from '../types/money.ts'
-import type { WalletSummary } from '../types/wallet.ts'
 
 const currencyNames: Record<Currency, string> = {
   ARS: 'Peso argentino',
@@ -21,25 +21,25 @@ const rateFormatter = new Intl.NumberFormat('es-AR', {
   maximumFractionDigits: 4,
 })
 
-export function Home() {
-  const [firstName, setFirstName] = useState<string>()
-  const [summary, setSummary] = useState<WalletSummary>()
+async function loadDashboard() {
+  const [user, summary] = await Promise.all([getMe(), getWalletSummary()])
+  return { firstName: user.firstName, summary }
+}
 
-  useEffect(() => {
-    getMe()
-      .then((user) => setFirstName(user.firstName))
-      .catch(() => setFirstName(undefined))
-    getWalletSummary().then(setSummary)
-  }, [])
+export function Home() {
+  const { data, error, retry } = useRequest(loadDashboard)
+  const summary = data?.summary
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted">{firstName ? `Hola, ${firstName}` : 'Hola'}</p>
+        <p className="text-sm text-muted">{data ? `Hola, ${data.firstName}` : 'Hola'}</p>
         <h1 className="text-3xl">Dashboard</h1>
       </div>
 
-      {!summary ? (
+      {error ? (
+        <RetryNotice message={`No pudimos cargar tu billetera. ${error}`} onRetry={retry} />
+      ) : !summary ? (
         <div className="flex justify-center py-12">
           <Loading label="Cargando tu billetera" size="lg" />
         </div>

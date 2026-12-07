@@ -85,4 +85,26 @@ describe('Login', () => {
 
     expect(screen.getByText('Cuenta creada. Ya podés ingresar.')).toBeInTheDocument()
   })
+
+  it('si la sesión vence, lleva a Ingresar y avisa por qué', async () => {
+    tokenStorage.set('token-vencido')
+    respondWith(401, { error: 'Token inválido o vencido' })
+    render(
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('Tu sesión venció. Ingresá de nuevo.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Ingresar' })).toBeInTheDocument()
+    expect(tokenStorage.get()).toBeNull()
+  })
+
+  it('si entrás a Ingresar sin que haya vencido nada, no muestra el aviso', () => {
+    renderLogin()
+
+    expect(screen.queryByText('Tu sesión venció. Ingresá de nuevo.')).not.toBeInTheDocument()
+  })
 })

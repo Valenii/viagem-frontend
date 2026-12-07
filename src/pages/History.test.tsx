@@ -1,6 +1,16 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { ApiError } from '../api/errors.ts'
 import { History } from './History.tsx'
+
+const getWalletSummary = vi.hoisted(() => vi.fn())
+
+vi.mock('../api/services/wallet.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/services/wallet.ts')>()
+  getWalletSummary.mockImplementation(actual.getWalletSummary)
+  return { getWalletSummary }
+})
 
 describe('History', () => {
   it('muestra los movimientos de la billetera', async () => {
@@ -11,5 +21,20 @@ describe('History', () => {
     expect(screen.getByText('Compra')).toBeInTheDocument()
     expect(screen.getByText('Venta')).toBeInTheDocument()
     expect(screen.getByText('Intercambio')).toBeInTheDocument()
+  })
+
+  it('si los movimientos no cargan, avisa el motivo y Reintentar los vuelve a pedir', async () => {
+    const error = new ApiError('Tuvimos un problema en el servidor. Probá de nuevo en unos minutos.', 500)
+    getWalletSummary.mockRejectedValueOnce(error).mockRejectedValueOnce(error)
+    render(<History />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos cargar tus movimientos. Tuvimos un problema en el servidor. Probá de nuevo en unos minutos.',
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+
+    expect(await screen.findAllByRole('listitem')).toHaveLength(3)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
