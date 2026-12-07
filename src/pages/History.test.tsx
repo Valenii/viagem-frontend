@@ -38,4 +38,47 @@ describe('History', () => {
     expect(await screen.findAllByRole('listitem')).toHaveLength(3)
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  it('filtrando por tipo Venta muestra solo la venta', async () => {
+    render(<History />)
+    await screen.findAllByRole('listitem')
+
+    await userEvent.selectOptions(screen.getByLabelText('Tipo de operación'), 'VENTA')
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(within(screen.getByRole('list')).getByText('Venta')).toBeInTheDocument()
+  })
+
+  it('filtrando por moneda USD muestra los movimientos donde sale o llega USD', async () => {
+    render(<History />)
+    await screen.findAllByRole('listitem')
+
+    await userEvent.selectOptions(screen.getByLabelText('Moneda'), 'USD')
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('si ningún movimiento coincide avisa y Limpiar filtros vuelve a mostrar todos', async () => {
+    render(<History />)
+    await screen.findAllByRole('listitem')
+
+    await userEvent.selectOptions(screen.getByLabelText('Tipo de operación'), 'VENTA')
+    await userEvent.selectOptions(screen.getByLabelText('Moneda'), 'USD')
+
+    expect(screen.getByText('No hay movimientos con estos filtros.')).toBeInTheDocument()
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Limpiar filtros' }))
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('si no hay movimientos avisa y no muestra los filtros', async () => {
+    getWalletSummary.mockResolvedValueOnce({ totalUsd: '0.00', balances: [], movements: [], rates: [] })
+    render(<History />)
+
+    expect(await screen.findByText('Todavía no hiciste operaciones.')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Tipo de operación')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Moneda')).not.toBeInTheDocument()
+  })
 })
