@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/errors.ts'
@@ -18,9 +18,10 @@ describe('History', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Historial' })).toBeInTheDocument()
     expect(await screen.findAllByRole('listitem')).toHaveLength(3)
-    expect(screen.getByText('Compra')).toBeInTheDocument()
-    expect(screen.getByText('Venta')).toBeInTheDocument()
-    expect(screen.getByText('Intercambio')).toBeInTheDocument()
+    const list = screen.getByRole('list')
+    expect(within(list).getByText('Compra')).toBeInTheDocument()
+    expect(within(list).getByText('Venta')).toBeInTheDocument()
+    expect(within(list).getByText('Intercambio')).toBeInTheDocument()
   })
 
   it('si los movimientos no cargan, avisa el motivo y Reintentar los vuelve a pedir', async () => {
