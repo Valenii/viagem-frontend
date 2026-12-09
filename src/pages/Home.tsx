@@ -50,13 +50,13 @@ export function Home() {
               <h2 className="text-sm font-normal text-hero-muted font-sans">Saldo total</h2>
               <Amount value={summary.totalUsd} currency="USD" size="xl" />
               <div className="flex flex-wrap gap-2">
-                <ButtonLink to="/trade" variant="accent" className="max-sm:px-3.5">
+                <ButtonLink to="/trade?from=ARS&to=USD" variant="accent" className="max-sm:px-3.5">
                   Comprar
                 </ButtonLink>
-                <ButtonLink to="/trade" variant="on-hero" className="max-sm:px-3.5">
+                <ButtonLink to="/trade?from=USD&to=ARS" variant="on-hero" className="max-sm:px-3.5">
                   Vender
                 </ButtonLink>
-                <ButtonLink to="/trade" variant="on-hero" className="max-sm:px-3.5">
+                <ButtonLink to="/trade?from=USD&to=EUR" variant="on-hero" className="max-sm:px-3.5">
                   Intercambiar
                 </ButtonLink>
               </div>

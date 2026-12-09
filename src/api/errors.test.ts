@@ -16,6 +16,13 @@ describe('toApiError', () => {
     expect(error.status).toBe(400)
   })
 
+  it('con un error 4xx guarda el cuerpo de la respuesta en data', () => {
+    const body = { error: 'La tasa cambió.', preview: { rate: 1 } }
+    const error = toApiError(axiosErrorWith(409, body))
+
+    expect(error.data).toEqual(body)
+  })
+
   it('con un error 5xx muestra un mensaje claro en vez del texto del back', () => {
     const error = toApiError(axiosErrorWith(500, { error: 'Error interno del servidor' }))
 

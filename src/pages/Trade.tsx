@@ -1,10 +1,187 @@
+import { useEffect, useReducer, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
+import { toApiError } from '../api/errors.ts'
+import { confirmTrade, getPreview } from '../api/services/trade.ts'
+import { getWalletSummary } from '../api/services/wallet.ts'
+import { TradeDetail } from '../components/trade/TradeDetail.tsx'
+import { TradeDone } from '../components/trade/TradeDone.tsx'
+import { confirmLabels, operationLabels, operationOf } from '../components/trade/operation.ts'
+import { initialTradeState, tradeReducer } from '../components/trade/tradeReducer.ts'
+import { parseAmount, validateAmount } from '../components/trade/validateAmount.ts'
+import { Button } from '../components/ui/Button.tsx'
+import { Card } from '../components/ui/Card.tsx'
+import { Input } from '../components/ui/Input.tsx'
+import { Loading } from '../components/ui/Loading.tsx'
 import { Notice } from '../components/ui/Notice.tsx'
+import { RetryNotice } from '../components/ui/RetryNotice.tsx'
+import { Select, type SelectOption } from '../components/ui/Select.tsx'
+import { formatMoney } from '../components/ui/formatMoney.ts'
+import { useRequest } from '../hooks/useRequest.ts'
+import type { Currency } from '../types/money.ts'
+import type { TradePreview } from '../types/trade.ts'
+
+const currencies: Currency[] = ['ARS', 'USD', 'EUR']
+
+const currencyOptions: SelectOption[] = currencies.map((currency) => ({ value: currency, label: currency }))
+
+const PREVIEW_DELAY_MS = 400
+
+function isCurrency(value: string | null): value is Currency {
+  return currencies.includes(value as Currency)
+}
+
+function previewFromConflict(data: unknown): TradePreview | undefined {
+  if (typeof data === 'object' && data !== null && 'preview' in data) {
+    return data.preview as TradePreview
+  }
+  return undefined
+}
+
+async function loadBalances() {
+  const summary = await getWalletSummary()
+  return summary.balances
+}
 
 export function Trade() {
+  const [params] = useSearchParams()
+  const fromParam = params.get('from')
+  const toParam = params.get('to')
+  const [state, dispatch] = useReducer(tradeReducer, undefined, () =>
+    initialTradeState(isCurrency(fromParam) ? fromParam : 'ARS', isCurrency(toParam) ? toParam : 'USD'),
+  )
+  const { data: balances, error: balancesError, retry } = useRequest(loadBalances)
+
+  const operation = operationOf(state.from, state.to)
+  const available = balances
+    ? Number(balances.find((balance) => balance.currency === state.from)?.amount ?? 0)
+    : undefined
+  const amountError = validateAmount(state.amount, available, state.from)
+  const amount = amountError ? null : parseAmount(state.amount)
+  const showAmountError = state.touched || (state.amount !== '' && amountError !== 'Ingresá un monto')
+
+  useEffect(() => {
+    if (state.status !== 'editing' || amount === null) return
+    let active = true
+    const timer = setTimeout(() => {
+      dispatch({ type: 'previewStart' })
+      getPreview(state.from, state.to, amount)
+        .then((preview) => {
+          if (active) dispatch({ type: 'previewSuccess', preview })
+        })
+        .catch((error: unknown) => {
+          if (active) dispatch({ type: 'previewFailure', message: toApiError(error).message })
+        })
+    }, PREVIEW_DELAY_MS)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [state.from, state.to, amount, state.status])
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    dispatch({ type: 'blurAmount' })
+    if (amount === null || !state.preview || state.previewLoading) return
+    dispatch({ type: 'confirmStart' })
+    try {
+      const result = await confirmTrade({ from: state.from, to: state.to, amount, rate: state.preview.rate })
+      dispatch({ type: 'confirmSuccess', result })
+    } catch (requestError) {
+      const apiError = toApiError(requestError)
+      const newPreview = apiError.status === 409 ? previewFromConflict(apiError.data) : undefined
+      if (newPreview) {
+        dispatch({ type: 'rateChanged', preview: newPreview })
+      } else {
+        dispatch({ type: 'confirmFailure', message: apiError.message })
+      }
+    }
+  }
+
+  const converted = amount !== null && state.preview ? formatMoney(state.preview.converted, state.to) : '—'
+  const canConfirm = amount !== null && Boolean(state.preview) && !state.previewLoading && state.status === 'editing'
+
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl">Operar</h1>
-      <Notice>Esta sección se está integrando con el servidor.</Notice>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-3xl">Operar</h1>
+        <p className="text-sm text-muted">
+          <span className="font-semibold text-main">{operationLabels[operation]}</span> · Sin comisión
+        </p>
+      </div>
+
+      {state.status === 'done' && state.result ? (
+        <TradeDone result={state.result} onAgain={() => dispatch({ type: 'reset' })} />
+      ) : (
+        <Card as="section" className="max-w-xl p-6">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+            {balancesError && (
+              <RetryNotice message={`No pudimos cargar tus saldos. ${balancesError}`} onRetry={retry} />
+            )}
+
+            <div className="grid grid-cols-[1fr_9.5rem] items-start gap-3">
+              <Input
+                label="Pagás"
+                inputMode="decimal"
+                placeholder="0,00"
+                autoComplete="off"
+                value={state.amount}
+                onChange={(event) => dispatch({ type: 'setAmount', amount: event.target.value })}
+                onBlur={() => dispatch({ type: 'blurAmount' })}
+                error={showAmountError ? amountError : undefined}
+                hint={available !== undefined ? `Disponible: ${formatMoney(available, state.from)}` : undefined}
+              />
+              <Select
+                label="Moneda que pagás"
+                options={currencyOptions}
+                value={state.from}
+                onChange={(event) => dispatch({ type: 'setFrom', currency: event.target.value as Currency })}
+              />
+            </div>
+
+            <div className="flex justify-center">
+              <Button
+                variant="secondary"
+                aria-label="Invertir monedas"
+                onClick={() => dispatch({ type: 'swap' })}
+                className="px-4"
+              >
+                ⇅
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-[1fr_9.5rem] items-start gap-3">
+              <div className="flex flex-col gap-1.5">
+                <p id="trade-receive-label" className="text-sm font-medium text-main">
+                  Recibís
+                </p>
+                <output
+                  aria-labelledby="trade-receive-label"
+                  aria-live="polite"
+                  className="flex h-[50px] items-center rounded-xl border border-line bg-surface-2 px-4 font-semibold tabular-nums"
+                >
+                  {state.previewLoading ? 'Calculando…' : converted}
+                </output>
+              </div>
+              <Select
+                label="Moneda que recibís"
+                options={currencyOptions}
+                value={state.to}
+                onChange={(event) => dispatch({ type: 'setTo', currency: event.target.value as Currency })}
+              />
+            </div>
+
+            {state.preview && amount !== null && <TradeDetail preview={state.preview} />}
+
+            {state.rateChanged && <Notice>La tasa cambió. Revisá la nueva vista previa y confirmá de nuevo.</Notice>}
+            {state.previewError && <Notice variant="error">{state.previewError}</Notice>}
+            {state.confirmError && <Notice variant="error">{state.confirmError}</Notice>}
+
+            <Button type="submit" variant="accent" size="lg" fullWidth disabled={!canConfirm}>
+              {state.status === 'confirming' ? <Loading size="sm" label="Confirmando" /> : confirmLabels[operation]}
+            </Button>
+          </form>
+        </Card>
+      )}
     </div>
   )
 }

@@ -6,11 +6,13 @@ const SERVER_MESSAGE = 'Tuvimos un problema en el servidor. Probá de nuevo en u
 
 export class ApiError extends Error {
   status: number | null
+  data: unknown
 
-  constructor(message: string, status: number | null) {
+  constructor(message: string, status: number | null, data?: unknown) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.data = data
   }
 }
 
@@ -27,7 +29,8 @@ export function toApiError(error: unknown): ApiError {
   if (isAxiosError(error)) {
     if (error.response) {
       const { status, data } = error.response
-      return new ApiError(status >= 500 ? SERVER_MESSAGE : messageFrom(data), status)
+      if (status >= 500) return new ApiError(SERVER_MESSAGE, status)
+      return new ApiError(messageFrom(data), status, data)
     }
     return new ApiError(CONNECTION_MESSAGE, null)
   }

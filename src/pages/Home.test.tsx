@@ -67,9 +67,9 @@ describe('Home', () => {
     respondWith(200, meResponse)
     renderHome()
 
-    for (const name of ['Comprar', 'Vender', 'Intercambiar']) {
-      expect(await screen.findByRole('link', { name })).toHaveAttribute('href', '/trade')
-    }
+    expect(await screen.findByRole('link', { name: 'Comprar' })).toHaveAttribute('href', '/trade?from=ARS&to=USD')
+    expect(screen.getByRole('link', { name: 'Vender' })).toHaveAttribute('href', '/trade?from=USD&to=ARS')
+    expect(screen.getByRole('link', { name: 'Intercambiar' })).toHaveAttribute('href', '/trade?from=USD&to=EUR')
     expect(screen.getByRole('link', { name: 'Ver todo el historial' })).toHaveAttribute('href', '/history')
   })
 
