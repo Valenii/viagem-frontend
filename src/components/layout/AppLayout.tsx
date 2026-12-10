@@ -41,6 +41,16 @@ const navItems: { to: string; label: string; icon: ReactNode }[] = [
     ),
   },
   {
+    to: '/transfer',
+    label: 'Transferir',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M22 2L11 13" />
+        <path d="M22 2l-7 20-4-9-9-4z" />
+      </svg>
+    ),
+  },
+  {
     to: '/history',
     label: 'Historial',
     icon: (

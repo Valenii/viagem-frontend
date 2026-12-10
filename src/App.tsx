@@ -10,6 +10,7 @@ import { Login } from './pages/Login.tsx'
 import { NotFound } from './pages/NotFound.tsx'
 import { Register } from './pages/Register.tsx'
 import { Trade } from './pages/Trade.tsx'
+import { Transfer } from './pages/Transfer.tsx'
 import { ProtectedRoute } from './routes/ProtectedRoute.tsx'
 import { PublicOnlyRoute } from './routes/PublicOnlyRoute.tsx'
 
@@ -29,6 +30,7 @@ export default function App() {
         <Route element={<AppLayout onLogout={logout} />}>
           <Route path="/dashboard" element={<Home />} />
           <Route path="/trade" element={<Trade />} />
+          <Route path="/transfer" element={<Transfer />} />
           <Route path="/history" element={<History />} />
           <Route path="/assistant" element={<Assistant />} />
         </Route>
