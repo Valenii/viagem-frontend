@@ -5,13 +5,13 @@ import { confirmTrade, getPreview } from '../api/services/trade.ts'
 import { getWalletSummary } from '../api/services/wallet.ts'
 import { TradeDetail } from '../components/trade/TradeDetail.tsx'
 import { TradeDone } from '../components/trade/TradeDone.tsx'
-import { confirmLabels, operationLabels, operationOf } from '../components/trade/operation.ts'
+import { TradeReview } from '../components/trade/TradeReview.tsx'
+import { operationLabels, operationOf } from '../components/trade/operation.ts'
 import { initialTradeState, tradeReducer } from '../components/trade/tradeReducer.ts'
 import { parseAmount, validateAmount } from '../components/trade/validateAmount.ts'
 import { Button } from '../components/ui/Button.tsx'
 import { Card } from '../components/ui/Card.tsx'
 import { Input } from '../components/ui/Input.tsx'
-import { Loading } from '../components/ui/Loading.tsx'
 import { Notice } from '../components/ui/Notice.tsx'
 import { RetryNotice } from '../components/ui/RetryNotice.tsx'
 import { Select, type SelectOption } from '../components/ui/Select.tsx'
@@ -78,10 +78,15 @@ export function Trade() {
     }
   }, [state.from, state.to, amount, state.status])
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     dispatch({ type: 'blurAmount' })
     if (amount === null || !state.preview || state.previewLoading) return
+    dispatch({ type: 'review' })
+  }
+
+  async function handleConfirm() {
+    if (amount === null || !state.preview) return
     dispatch({ type: 'confirmStart' })
     try {
       const result = await confirmTrade({ from: state.from, to: state.to, amount, rate: state.preview.rate })
@@ -111,6 +116,14 @@ export function Trade() {
 
       {state.status === 'done' && state.result ? (
         <TradeDone result={state.result} onAgain={() => dispatch({ type: 'reset' })} />
+      ) : (state.status === 'reviewing' || state.status === 'confirming') && state.preview ? (
+        <TradeReview
+          preview={state.preview}
+          confirming={state.status === 'confirming'}
+          rateChanged={state.rateChanged}
+          onConfirm={handleConfirm}
+          onBack={() => dispatch({ type: 'back' })}
+        />
       ) : (
         <Card as="section" className="max-w-xl p-6">
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -172,12 +185,11 @@ export function Trade() {
 
             {state.preview && amount !== null && <TradeDetail preview={state.preview} />}
 
-            {state.rateChanged && <Notice>La tasa cambió. Revisá la nueva vista previa y confirmá de nuevo.</Notice>}
             {state.previewError && <Notice variant="error">{state.previewError}</Notice>}
             {state.confirmError && <Notice variant="error">{state.confirmError}</Notice>}
 
             <Button type="submit" variant="accent" size="lg" fullWidth disabled={!canConfirm}>
-              {state.status === 'confirming' ? <Loading size="sm" label="Confirmando" /> : confirmLabels[operation]}
+              Continuar
             </Button>
           </form>
         </Card>
