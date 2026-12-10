@@ -4,13 +4,14 @@ import { Button } from '../components/ui/Button.tsx'
 import { Card } from '../components/ui/Card.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
 import { RetryNotice } from '../components/ui/RetryNotice.tsx'
-import { Select, type SelectOption } from '../components/ui/Select.tsx'
+import { Dropdown, type DropdownOption } from '../components/ui/Dropdown.tsx'
 import { MovementList } from '../components/wallet/MovementList.tsx'
 import {
   filterMovements,
   noFilters,
   type MovementFilters,
 } from '../components/wallet/filterMovements.ts'
+import { currencyOptions as walletCurrencies } from '../components/wallet/currencyOptions.ts'
 import { useRequest } from '../hooks/useRequest.ts'
 
 async function loadMovements() {
@@ -18,19 +19,14 @@ async function loadMovements() {
   return summary.movements
 }
 
-const typeOptions: SelectOption[] = [
+const typeOptions: DropdownOption[] = [
   { value: 'ALL', label: 'Todas' },
   { value: 'COMPRA', label: 'Compra' },
   { value: 'VENTA', label: 'Venta' },
   { value: 'INTERCAMBIO', label: 'Intercambio' },
 ]
 
-const currencyOptions: SelectOption[] = [
-  { value: 'ALL', label: 'Todas' },
-  { value: 'ARS', label: 'ARS' },
-  { value: 'USD', label: 'USD' },
-  { value: 'EUR', label: 'EUR' },
-]
+const currencyOptions: DropdownOption[] = [{ value: 'ALL', label: 'Todas' }, ...walletCurrencies]
 
 export function History() {
   const { data: movements, error, retry } = useRequest(loadMovements)
@@ -58,21 +54,17 @@ export function History() {
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Select
+            <Dropdown
               label="Tipo de operación"
               options={typeOptions}
               value={filters.type}
-              onChange={(event) =>
-                setFilters({ ...filters, type: event.target.value as MovementFilters['type'] })
-              }
+              onChange={(type) => setFilters({ ...filters, type: type as MovementFilters['type'] })}
             />
-            <Select
+            <Dropdown
               label="Moneda"
               options={currencyOptions}
               value={filters.currency}
-              onChange={(event) =>
-                setFilters({ ...filters, currency: event.target.value as MovementFilters['currency'] })
-              }
+              onChange={(currency) => setFilters({ ...filters, currency: currency as MovementFilters['currency'] })}
             />
           </div>
 
