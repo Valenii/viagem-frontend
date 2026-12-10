@@ -9,7 +9,7 @@ export type TradeState = {
   preview?: TradePreview
   previewLoading: boolean
   previewError?: string
-  status: 'editing' | 'confirming' | 'done'
+  status: 'editing' | 'reviewing' | 'confirming' | 'done'
   confirmError?: string
   rateChanged: boolean
   result?: TradeResult
@@ -24,6 +24,8 @@ export type TradeAction =
   | { type: 'previewStart' }
   | { type: 'previewSuccess'; preview: TradePreview }
   | { type: 'previewFailure'; message: string }
+  | { type: 'review' }
+  | { type: 'back' }
   | { type: 'confirmStart' }
   | { type: 'confirmSuccess'; result: TradeResult }
   | { type: 'confirmFailure'; message: string }
@@ -78,6 +80,10 @@ export function tradeReducer(state: TradeState, action: TradeAction): TradeState
       return { ...state, previewLoading: false, preview: action.preview }
     case 'previewFailure':
       return { ...state, previewLoading: false, preview: undefined, previewError: action.message }
+    case 'review':
+      return { ...state, status: 'reviewing', confirmError: undefined, rateChanged: false }
+    case 'back':
+      return { ...state, status: 'editing', rateChanged: false }
     case 'confirmStart':
       return { ...state, status: 'confirming', confirmError: undefined, rateChanged: false }
     case 'confirmSuccess':
@@ -85,7 +91,7 @@ export function tradeReducer(state: TradeState, action: TradeAction): TradeState
     case 'confirmFailure':
       return { ...state, status: 'editing', confirmError: action.message }
     case 'rateChanged':
-      return { ...state, status: 'editing', preview: action.preview, rateChanged: true }
+      return { ...state, status: 'reviewing', preview: action.preview, rateChanged: true }
     case 'reset':
       return initialTradeState(state.from, state.to)
   }

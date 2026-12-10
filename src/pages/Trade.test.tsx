@@ -34,7 +34,7 @@ describe('Trade', () => {
     expect(screen.getByText('Compra')).toBeInTheDocument()
     expect(screen.getByLabelText('Moneda que pagás')).toHaveValue('ARS')
     expect(screen.getByLabelText('Moneda que recibís')).toHaveValue('USD')
-    expect(screen.getByRole('button', { name: 'Confirmar compra' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
   })
 
   it('toma las monedas de la dirección y muestra el saldo disponible', async () => {
@@ -42,7 +42,7 @@ describe('Trade', () => {
 
     expect(screen.getByText('Venta')).toBeInTheDocument()
     expect(await screen.findByText('Disponible: USD 654,20')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Confirmar venta' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeInTheDocument()
   })
 
   it('al escribir un monto muestra cuánto recibís, la tasa, la comisión y la fuente', async () => {
@@ -55,7 +55,7 @@ describe('Trade', () => {
     expect(screen.getByText('1 USD = 1.552,64 ARS')).toBeInTheDocument()
     expect(screen.getByText('0,00')).toBeInTheDocument()
     expect(screen.getByText(/Tasa de Frankfurter/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Confirmar venta' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeEnabled()
   })
 
   it('una tasa menor a 1 se muestra al revés para que se lea fácil', async () => {
@@ -78,7 +78,7 @@ describe('Trade', () => {
     await user.clear(screen.getByLabelText('Pagás'))
     await typeAmount(user, '1000')
     expect(screen.getByText('No tenés saldo suficiente en USD')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Confirmar venta' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
   })
 
   it('el botón de invertir cambia las monedas de lugar', async () => {
@@ -105,6 +105,11 @@ describe('Trade', () => {
     await screen.findByText('Disponible: USD 654,20')
     await typeAmount(user, '100')
     await screen.findByText('ARS 155.264,00')
+
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(screen.getByRole('heading', { name: '¿Estás de acuerdo?' })).toBeInTheDocument()
+    expect(screen.getByText(/Vas a vender/)).toHaveTextContent('Vas a vender USD 100,00 y recibir ARS 155.264,00.')
 
     await user.click(screen.getByRole('button', { name: 'Confirmar venta' }))
 
@@ -135,12 +140,15 @@ describe('Trade', () => {
     await typeAmount(user, '100')
     await screen.findByText('ARS 155.264,00')
 
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
     await user.click(screen.getByRole('button', { name: 'Confirmar venta' }))
 
     expect(
       await screen.findByText('La tasa cambió. Revisá la nueva vista previa y confirmá de nuevo.'),
     ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '¿Estás de acuerdo?' })).toBeInTheDocument()
     expect(screen.getByText('ARS 150.000,00')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Confirmar venta' })).toBeEnabled()
   })
 
   it('si confirmar falla, muestra el mensaje del error', async () => {
@@ -150,8 +158,27 @@ describe('Trade', () => {
     await typeAmount(user, '100')
     await screen.findByText('ARS 155.264,00')
 
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
     await user.click(screen.getByRole('button', { name: 'Confirmar venta' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No tenés saldo suficiente en USD')
+    expect(screen.getByLabelText('Pagás')).toHaveValue('100')
+  })
+
+  it('antes de confirmar pregunta si estás de acuerdo, y Volver deja seguir editando', async () => {
+    const user = renderTrade('?from=USD&to=ARS')
+    await screen.findByText('Disponible: USD 654,20')
+    await typeAmount(user, '100')
+    await screen.findByText('ARS 155.264,00')
+
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+
+    expect(screen.getByRole('heading', { name: '¿Estás de acuerdo?' })).toBeInTheDocument()
+    expect(confirmTrade).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Volver' }))
+
+    expect(screen.getByLabelText('Pagás')).toHaveValue('100')
+    expect(screen.queryByRole('heading', { name: '¿Estás de acuerdo?' })).not.toBeInTheDocument()
   })
 })

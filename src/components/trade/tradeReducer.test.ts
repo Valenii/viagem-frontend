@@ -76,6 +76,15 @@ describe('tradeReducer', () => {
     expect(failed).toMatchObject({ previewLoading: false, previewError: 'Sin tasa' })
   })
 
+  it('continuar pasa a revisar y volver regresa a editar', () => {
+    const reviewing = tradeReducer({ ...withPreview(), confirmError: 'Algo falló' }, { type: 'review' })
+    expect(reviewing).toMatchObject({ status: 'reviewing', amount: '100', preview })
+    expect(reviewing.confirmError).toBeUndefined()
+
+    const editing = tradeReducer(reviewing, { type: 'back' })
+    expect(editing).toMatchObject({ status: 'editing', amount: '100', preview })
+  })
+
   it('confirmar con éxito termina con el resultado', () => {
     const confirming = tradeReducer(withPreview(), { type: 'confirmStart' })
     expect(confirming.status).toBe('confirming')
@@ -100,7 +109,7 @@ describe('tradeReducer', () => {
       preview: newPreview,
     })
 
-    expect(state).toMatchObject({ status: 'editing', preview: newPreview, rateChanged: true })
+    expect(state).toMatchObject({ status: 'reviewing', preview: newPreview, rateChanged: true })
   })
 
   it('hacer otra operación vuelve a empezar con las mismas monedas', () => {
