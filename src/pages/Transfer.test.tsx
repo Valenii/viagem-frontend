@@ -35,7 +35,7 @@ describe('Transfer', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Transferir' })).toBeInTheDocument()
     expect(screen.getByLabelText('Email del destinatario')).toHaveValue('')
-    expect(screen.getByLabelText('Moneda')).toHaveValue('USD')
+    expect(screen.getByRole('combobox', { name: 'Moneda' })).toHaveTextContent('USD')
     expect(screen.getByText('Disponible: USD 654,20')).toBeInTheDocument()
   })
 

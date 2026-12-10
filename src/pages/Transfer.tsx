@@ -11,19 +11,14 @@ import { Input } from '../components/ui/Input.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
 import { Notice } from '../components/ui/Notice.tsx'
 import { RetryNotice } from '../components/ui/RetryNotice.tsx'
-import { Select, type SelectOption } from '../components/ui/Select.tsx'
+import { Dropdown } from '../components/ui/Dropdown.tsx'
 import { formatMoney } from '../components/ui/formatMoney.ts'
+import { currencyOptions } from '../components/wallet/currencyOptions.ts'
 import { useRequest } from '../hooks/useRequest.ts'
 import type { Currency } from '../types/money.ts'
 import type { TransferResult } from '../types/transfer.ts'
 
 type Step = 'form' | 'confirm' | 'done'
-
-const currencyOptions: SelectOption[] = [
-  { value: 'ARS', label: 'ARS' },
-  { value: 'USD', label: 'USD' },
-  { value: 'EUR', label: 'EUR' },
-]
 
 const untouched = { email: false, amount: false }
 
@@ -146,11 +141,11 @@ export function Transfer() {
               error={touched.email ? emailError : undefined}
             />
 
-            <Select
+            <Dropdown
               label="Moneda"
               options={currencyOptions}
               value={currency}
-              onChange={(event) => setCurrency(event.target.value as Currency)}
+              onChange={(next) => setCurrency(next as Currency)}
             />
 
             <Input

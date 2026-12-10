@@ -12,6 +12,11 @@ vi.mock('../api/services/wallet.ts', async (importOriginal) => {
   return { getWalletSummary }
 })
 
+async function choose(label: string, option: string) {
+  await userEvent.click(screen.getByRole('combobox', { name: label }))
+  await userEvent.click(screen.getByRole('option', { name: new RegExp(`^${option}`) }))
+}
+
 describe('History', () => {
   it('muestra los movimientos de la billetera', async () => {
     render(<History />)
@@ -43,7 +48,7 @@ describe('History', () => {
     render(<History />)
     await screen.findAllByRole('listitem')
 
-    await userEvent.selectOptions(screen.getByLabelText('Tipo de operación'), 'VENTA')
+    await choose('Tipo de operación', 'Venta')
 
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
     expect(within(screen.getByRole('list')).getByText('Venta')).toBeInTheDocument()
@@ -53,7 +58,7 @@ describe('History', () => {
     render(<History />)
     await screen.findAllByRole('listitem')
 
-    await userEvent.selectOptions(screen.getByLabelText('Moneda'), 'USD')
+    await choose('Moneda', 'USD')
 
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
   })
@@ -62,8 +67,8 @@ describe('History', () => {
     render(<History />)
     await screen.findAllByRole('listitem')
 
-    await userEvent.selectOptions(screen.getByLabelText('Tipo de operación'), 'VENTA')
-    await userEvent.selectOptions(screen.getByLabelText('Moneda'), 'USD')
+    await choose('Tipo de operación', 'Venta')
+    await choose('Moneda', 'USD')
 
     expect(screen.getByText('No hay movimientos con estos filtros.')).toBeInTheDocument()
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
@@ -78,7 +83,7 @@ describe('History', () => {
     render(<History />)
 
     expect(await screen.findByText('Todavía no hiciste operaciones.')).toBeInTheDocument()
-    expect(screen.queryByLabelText('Tipo de operación')).not.toBeInTheDocument()
-    expect(screen.queryByLabelText('Moneda')).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Tipo de operación' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Moneda' })).not.toBeInTheDocument()
   })
 })

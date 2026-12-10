@@ -32,8 +32,8 @@ describe('Trade', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Operar' })).toBeInTheDocument()
     expect(screen.getByText('Compra')).toBeInTheDocument()
-    expect(screen.getByLabelText('Moneda que pagás')).toHaveValue('ARS')
-    expect(screen.getByLabelText('Moneda que recibís')).toHaveValue('USD')
+    expect(screen.getByRole('combobox', { name: 'Moneda que pagás' })).toHaveTextContent('ARS')
+    expect(screen.getByRole('combobox', { name: 'Moneda que recibís' })).toHaveTextContent('USD')
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
   })
 
@@ -51,7 +51,7 @@ describe('Trade', () => {
 
     await typeAmount(user, '100')
 
-    expect(await screen.findByText('ARS 155.264,00')).toBeInTheDocument()
+    expect(await screen.findByText('155.264,00')).toBeInTheDocument()
     expect(screen.getByText('1 USD = 1.552,64 ARS')).toBeInTheDocument()
     expect(screen.getByText('0,00')).toBeInTheDocument()
     expect(screen.getByText(/Tasa de Frankfurter/)).toBeInTheDocument()
@@ -64,7 +64,7 @@ describe('Trade', () => {
 
     await typeAmount(user, '1552,64')
 
-    expect(await screen.findByText('USD 1,00')).toBeInTheDocument()
+    expect(await screen.findByText('1,00')).toBeInTheDocument()
     expect(screen.getByText('1 USD = 1.552,64 ARS')).toBeInTheDocument()
   })
 
@@ -86,25 +86,26 @@ describe('Trade', () => {
 
     await user.click(screen.getByRole('button', { name: 'Invertir monedas' }))
 
-    expect(screen.getByLabelText('Moneda que pagás')).toHaveValue('ARS')
-    expect(screen.getByLabelText('Moneda que recibís')).toHaveValue('USD')
+    expect(screen.getByRole('combobox', { name: 'Moneda que pagás' })).toHaveTextContent('ARS')
+    expect(screen.getByRole('combobox', { name: 'Moneda que recibís' })).toHaveTextContent('USD')
     expect(screen.getByText('Compra')).toBeInTheDocument()
   })
 
   it('elegir la misma moneda de los dos lados las intercambia', async () => {
     const user = renderTrade('?from=USD&to=EUR')
 
-    await user.selectOptions(screen.getByLabelText('Moneda que recibís'), 'USD')
+    await user.click(screen.getByRole('combobox', { name: 'Moneda que recibís' }))
+    await user.click(screen.getByRole('option', { name: /^USD/ }))
 
-    expect(screen.getByLabelText('Moneda que pagás')).toHaveValue('EUR')
-    expect(screen.getByLabelText('Moneda que recibís')).toHaveValue('USD')
+    expect(screen.getByRole('combobox', { name: 'Moneda que pagás' })).toHaveTextContent('EUR')
+    expect(screen.getByRole('combobox', { name: 'Moneda que recibís' })).toHaveTextContent('USD')
   })
 
   it('confirmar muestra el resumen y deja hacer otra operación', async () => {
     const user = renderTrade('?from=USD&to=ARS')
     await screen.findByText('Disponible: USD 654,20')
     await typeAmount(user, '100')
-    await screen.findByText('ARS 155.264,00')
+    await screen.findByText('155.264,00')
 
     await user.click(screen.getByRole('button', { name: 'Continuar' }))
 
@@ -138,7 +139,7 @@ describe('Trade', () => {
     const user = renderTrade('?from=USD&to=ARS')
     await screen.findByText('Disponible: USD 654,20')
     await typeAmount(user, '100')
-    await screen.findByText('ARS 155.264,00')
+    await screen.findByText('155.264,00')
 
     await user.click(screen.getByRole('button', { name: 'Continuar' }))
     await user.click(screen.getByRole('button', { name: 'Confirmar venta' }))
@@ -156,7 +157,7 @@ describe('Trade', () => {
     const user = renderTrade('?from=USD&to=ARS')
     await screen.findByText('Disponible: USD 654,20')
     await typeAmount(user, '100')
-    await screen.findByText('ARS 155.264,00')
+    await screen.findByText('155.264,00')
 
     await user.click(screen.getByRole('button', { name: 'Continuar' }))
     await user.click(screen.getByRole('button', { name: 'Confirmar venta' }))
@@ -169,7 +170,7 @@ describe('Trade', () => {
     const user = renderTrade('?from=USD&to=ARS')
     await screen.findByText('Disponible: USD 654,20')
     await typeAmount(user, '100')
-    await screen.findByText('ARS 155.264,00')
+    await screen.findByText('155.264,00')
 
     await user.click(screen.getByRole('button', { name: 'Continuar' }))
 

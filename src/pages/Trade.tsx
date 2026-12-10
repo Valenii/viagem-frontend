@@ -11,18 +11,16 @@ import { initialTradeState, tradeReducer } from '../components/trade/tradeReduce
 import { parseAmount, validateAmount } from '../components/trade/validateAmount.ts'
 import { Button } from '../components/ui/Button.tsx'
 import { Card } from '../components/ui/Card.tsx'
-import { Input } from '../components/ui/Input.tsx'
 import { Notice } from '../components/ui/Notice.tsx'
 import { RetryNotice } from '../components/ui/RetryNotice.tsx'
-import { Select, type SelectOption } from '../components/ui/Select.tsx'
+import { Dropdown } from '../components/ui/Dropdown.tsx'
 import { formatMoney } from '../components/ui/formatMoney.ts'
+import { currencyOptions } from '../components/wallet/currencyOptions.ts'
 import { useRequest } from '../hooks/useRequest.ts'
 import type { Currency } from '../types/money.ts'
 import type { TradePreview } from '../types/trade.ts'
 
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
-
-const currencyOptions: SelectOption[] = currencies.map((currency) => ({ value: currency, label: currency }))
 
 const PREVIEW_DELAY_MS = 400
 
@@ -58,6 +56,7 @@ export function Trade() {
   const amountError = validateAmount(state.amount, available, state.from)
   const amount = amountError ? null : parseAmount(state.amount)
   const showAmountError = state.touched || (state.amount !== '' && amountError !== 'Ingresá un monto')
+  const shownAmountError = showAmountError ? amountError : undefined
 
   useEffect(() => {
     if (state.status !== 'editing' || amount === null) return
@@ -102,7 +101,7 @@ export function Trade() {
     }
   }
 
-  const converted = amount !== null && state.preview ? formatMoney(state.preview.converted, state.to) : '—'
+  const converted = amount !== null && state.preview ? formatMoney(state.preview.converted, state.to).replace(`${state.to} `, '') : '—'
   const canConfirm = amount !== null && Boolean(state.preview) && !state.previewLoading && state.status === 'editing'
 
   return (
@@ -131,24 +130,43 @@ export function Trade() {
               <RetryNotice message={`No pudimos cargar tus saldos. ${balancesError}`} onRetry={retry} />
             )}
 
-            <div className="grid grid-cols-[1fr_9.5rem] items-start gap-3">
-              <Input
-                label="Pagás"
-                inputMode="decimal"
-                placeholder="0,00"
-                autoComplete="off"
-                value={state.amount}
-                onChange={(event) => dispatch({ type: 'setAmount', amount: event.target.value })}
-                onBlur={() => dispatch({ type: 'blurAmount' })}
-                error={showAmountError ? amountError : undefined}
-                hint={available !== undefined ? `Disponible: ${formatMoney(available, state.from)}` : undefined}
-              />
-              <Select
-                label="Moneda que pagás"
-                options={currencyOptions}
-                value={state.from}
-                onChange={(event) => dispatch({ type: 'setFrom', currency: event.target.value as Currency })}
-              />
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="trade-amount" className="text-sm font-medium text-main">
+                Pagás
+              </label>
+              <div
+                className={[
+                  'flex h-[54px] items-center gap-2 rounded-xl border bg-surface pl-4 pr-1 focus-within:ring-2 focus-within:ring-primary',
+                  shownAmountError ? 'border-error' : 'border-line-strong',
+                ].join(' ')}
+              >
+                <input
+                  id="trade-amount"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  autoComplete="off"
+                  value={state.amount}
+                  onChange={(event) => dispatch({ type: 'setAmount', amount: event.target.value })}
+                  onBlur={() => dispatch({ type: 'blurAmount' })}
+                  aria-invalid={shownAmountError ? true : undefined}
+                  aria-describedby="trade-amount-message"
+                  className="h-full min-w-0 flex-1 bg-transparent text-xl font-semibold tabular-nums text-main placeholder:text-faint focus-visible:outline-none"
+                />
+                <Dropdown
+                  variant="inline"
+                  label="Moneda que pagás"
+                  options={currencyOptions}
+                  value={state.from}
+                  onChange={(currency) => dispatch({ type: 'setFrom', currency: currency as Currency })}
+                />
+              </div>
+              <p
+                id="trade-amount-message"
+                className={shownAmountError ? 'text-sm text-error' : 'text-sm text-muted'}
+              >
+                {shownAmountError ??
+                  (available !== undefined ? `Disponible: ${formatMoney(available, state.from)}` : '')}
+              </p>
             </div>
 
             <div className="flex justify-center">
@@ -162,25 +180,26 @@ export function Trade() {
               </Button>
             </div>
 
-            <div className="grid grid-cols-[1fr_9.5rem] items-start gap-3">
-              <div className="flex flex-col gap-1.5">
-                <p id="trade-receive-label" className="text-sm font-medium text-main">
-                  Recibís
-                </p>
+            <div className="flex flex-col gap-1.5">
+              <p id="trade-receive-label" className="text-sm font-medium text-main">
+                Recibís
+              </p>
+              <div className="flex h-[54px] items-center gap-2 rounded-xl border border-line bg-surface-2 pl-4 pr-1">
                 <output
                   aria-labelledby="trade-receive-label"
                   aria-live="polite"
-                  className="flex h-[50px] items-center rounded-xl border border-line bg-surface-2 px-4 font-semibold tabular-nums"
+                  className="min-w-0 flex-1 truncate text-xl font-semibold tabular-nums"
                 >
                   {state.previewLoading ? 'Calculando…' : converted}
                 </output>
+                <Dropdown
+                  variant="inline"
+                  label="Moneda que recibís"
+                  options={currencyOptions}
+                  value={state.to}
+                  onChange={(currency) => dispatch({ type: 'setTo', currency: currency as Currency })}
+                />
               </div>
-              <Select
-                label="Moneda que recibís"
-                options={currencyOptions}
-                value={state.to}
-                onChange={(event) => dispatch({ type: 'setTo', currency: event.target.value as Currency })}
-              />
             </div>
 
             {state.preview && amount !== null && <TradeDetail preview={state.preview} />}
