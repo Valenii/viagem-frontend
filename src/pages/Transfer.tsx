@@ -4,6 +4,8 @@ import { sendTransfer } from '../api/services/transfer.ts'
 import { getWalletSummary } from '../api/services/wallet.ts'
 import { EMAIL_PATTERN } from '../components/auth/validation.ts'
 import { parseAmount, validateAmount } from '../components/trade/validateAmount.ts'
+import { withDepositLink } from '../components/deposit/withDepositLink.tsx'
+import { AmountField } from '../components/ui/AmountField.tsx'
 import { Button } from '../components/ui/Button.tsx'
 import { ButtonLink } from '../components/ui/ButtonLink.tsx'
 import { Card } from '../components/ui/Card.tsx'
@@ -11,9 +13,7 @@ import { Input } from '../components/ui/Input.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
 import { Notice } from '../components/ui/Notice.tsx'
 import { RetryNotice } from '../components/ui/RetryNotice.tsx'
-import { Dropdown } from '../components/ui/Dropdown.tsx'
 import { formatMoney } from '../components/ui/formatMoney.ts'
-import { currencyOptions } from '../components/wallet/currencyOptions.ts'
 import { useRequest } from '../hooks/useRequest.ts'
 import type { Currency } from '../types/money.ts'
 import type { TransferResult } from '../types/transfer.ts'
@@ -141,22 +141,15 @@ export function Transfer() {
               error={touched.email ? emailError : undefined}
             />
 
-            <Dropdown
-              label="Moneda"
-              options={currencyOptions}
-              value={currency}
-              onChange={(next) => setCurrency(next as Currency)}
-            />
-
-            <Input
+            <AmountField
               label="Monto"
-              inputMode="decimal"
-              placeholder="0,00"
-              autoComplete="off"
-              value={amount}
-              onChange={(event) => setAmount(event.target.value)}
+              currencyLabel="Moneda"
+              amount={amount}
+              currency={currency}
+              onAmountChange={setAmount}
+              onCurrencyChange={setCurrency}
               onBlur={() => setTouched((current) => ({ ...current, amount: true }))}
-              error={touched.amount ? amountError : undefined}
+              error={touched.amount ? withDepositLink(amountError) : undefined}
               hint={available !== undefined ? `Disponible: ${formatMoney(available, currency)}` : undefined}
             />
 

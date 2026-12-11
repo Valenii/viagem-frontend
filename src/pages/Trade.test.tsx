@@ -77,7 +77,8 @@ describe('Trade', () => {
 
     await user.clear(screen.getByLabelText('Pagás'))
     await typeAmount(user, '1000')
-    expect(screen.getByText('No tenés saldo suficiente en USD')).toBeInTheDocument()
+    expect(screen.getByText(/No tenés saldo suficiente en USD/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Depositar' })).toHaveAttribute('href', '/deposit')
     expect(screen.getByRole('button', { name: 'Continuar' })).toBeDisabled()
   })
 

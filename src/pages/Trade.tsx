@@ -9,6 +9,8 @@ import { TradeReview } from '../components/trade/TradeReview.tsx'
 import { operationLabels, operationOf } from '../components/trade/operation.ts'
 import { initialTradeState, tradeReducer } from '../components/trade/tradeReducer.ts'
 import { parseAmount, validateAmount } from '../components/trade/validateAmount.ts'
+import { withDepositLink } from '../components/deposit/withDepositLink.tsx'
+import { AmountField } from '../components/ui/AmountField.tsx'
 import { Button } from '../components/ui/Button.tsx'
 import { Card } from '../components/ui/Card.tsx'
 import { Notice } from '../components/ui/Notice.tsx'
@@ -130,44 +132,17 @@ export function Trade() {
               <RetryNotice message={`No pudimos cargar tus saldos. ${balancesError}`} onRetry={retry} />
             )}
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="trade-amount" className="text-sm font-medium text-main">
-                Pagás
-              </label>
-              <div
-                className={[
-                  'flex h-[54px] items-center gap-2 rounded-xl border bg-surface pl-4 pr-1 focus-within:ring-2 focus-within:ring-primary',
-                  shownAmountError ? 'border-error' : 'border-line-strong',
-                ].join(' ')}
-              >
-                <input
-                  id="trade-amount"
-                  inputMode="decimal"
-                  placeholder="0,00"
-                  autoComplete="off"
-                  value={state.amount}
-                  onChange={(event) => dispatch({ type: 'setAmount', amount: event.target.value })}
-                  onBlur={() => dispatch({ type: 'blurAmount' })}
-                  aria-invalid={shownAmountError ? true : undefined}
-                  aria-describedby="trade-amount-message"
-                  className="h-full min-w-0 flex-1 bg-transparent text-xl font-semibold tabular-nums text-main placeholder:text-faint focus-visible:outline-none"
-                />
-                <Dropdown
-                  variant="inline"
-                  label="Moneda que pagás"
-                  options={currencyOptions}
-                  value={state.from}
-                  onChange={(currency) => dispatch({ type: 'setFrom', currency: currency as Currency })}
-                />
-              </div>
-              <p
-                id="trade-amount-message"
-                className={shownAmountError ? 'text-sm text-error' : 'text-sm text-muted'}
-              >
-                {shownAmountError ??
-                  (available !== undefined ? `Disponible: ${formatMoney(available, state.from)}` : '')}
-              </p>
-            </div>
+            <AmountField
+              label="Pagás"
+              currencyLabel="Moneda que pagás"
+              amount={state.amount}
+              currency={state.from}
+              onAmountChange={(amount) => dispatch({ type: 'setAmount', amount })}
+              onCurrencyChange={(currency) => dispatch({ type: 'setFrom', currency })}
+              onBlur={() => dispatch({ type: 'blurAmount' })}
+              error={withDepositLink(shownAmountError)}
+              hint={available !== undefined ? `Disponible: ${formatMoney(available, state.from)}` : undefined}
+            />
 
             <div className="flex justify-center">
               <Button
