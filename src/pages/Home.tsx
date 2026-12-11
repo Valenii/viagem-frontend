@@ -32,9 +32,26 @@ export function Home() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted">{data ? `Hola, ${data.firstName}` : 'Hola'}</p>
-        <h1 className="text-3xl">Dashboard</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="text-sm text-muted">{data ? `Hola, ${data.firstName}` : 'Hola'}</p>
+          <h1 className="text-3xl">Dashboard</h1>
+        </div>
+        <ButtonLink to="/deposit" variant="accent" className="shrink-0 max-sm:px-4">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Depositar
+        </ButtonLink>
       </div>
 
       {error ? (
@@ -50,7 +67,7 @@ export function Home() {
               <h2 className="text-sm font-normal text-hero-muted font-sans">Saldo total</h2>
               <Amount value={summary.totalUsd} currency="USD" size="xl" />
               <div className="flex flex-wrap gap-2">
-                <ButtonLink to="/trade?from=ARS&to=USD" variant="accent" className="max-sm:px-3.5">
+                <ButtonLink to="/trade?from=ARS&to=USD" variant="on-hero" className="max-sm:px-3.5">
                   Comprar
                 </ButtonLink>
                 <ButtonLink to="/trade?from=USD&to=ARS" variant="on-hero" className="max-sm:px-3.5">

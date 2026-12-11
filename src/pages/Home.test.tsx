@@ -68,6 +68,7 @@ describe('Home', () => {
     renderHome()
 
     expect(await screen.findByRole('link', { name: 'Comprar' })).toHaveAttribute('href', '/trade?from=ARS&to=USD')
+    expect(screen.getByRole('link', { name: 'Depositar' })).toHaveAttribute('href', '/deposit')
     expect(screen.getByRole('link', { name: 'Vender' })).toHaveAttribute('href', '/trade?from=USD&to=ARS')
     expect(screen.getByRole('link', { name: 'Intercambiar' })).toHaveAttribute('href', '/trade?from=USD&to=EUR')
     expect(screen.getByRole('link', { name: 'Ver todo el historial' })).toHaveAttribute('href', '/history')
