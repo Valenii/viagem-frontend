@@ -26,6 +26,32 @@ async function loadDashboard() {
   return { firstName: user.firstName, summary }
 }
 
+function HeroAction({ to, label, icon }: { to: string; label: string; icon: string }) {
+  return (
+    <Link
+      to={to}
+      className="group flex flex-col items-center gap-2 rounded-2xl py-1 text-sm font-semibold text-on-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-hero"
+    >
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-hero-sub transition duration-150 group-hover:bg-hero-line group-active:scale-95">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d={icon} />
+        </svg>
+      </span>
+      {label}
+    </Link>
+  )
+}
+
 export function Home() {
   const { data, error, retry } = useRequest(loadDashboard)
   const summary = data?.summary
@@ -66,16 +92,10 @@ export function Home() {
             <Card variant="hero" as="section" className="flex flex-col gap-4 p-6">
               <h2 className="text-sm font-normal text-hero-muted font-sans">Saldo total</h2>
               <Amount value={summary.totalUsd} currency="USD" size="xl" />
-              <div className="flex flex-wrap gap-2">
-                <ButtonLink to="/trade?from=ARS&to=USD" variant="on-hero" className="max-sm:px-3.5">
-                  Comprar
-                </ButtonLink>
-                <ButtonLink to="/trade?from=USD&to=ARS" variant="on-hero" className="max-sm:px-3.5">
-                  Vender
-                </ButtonLink>
-                <ButtonLink to="/trade?from=USD&to=EUR" variant="on-hero" className="max-sm:px-3.5">
-                  Intercambiar
-                </ButtonLink>
+              <div className="grid grid-cols-3 gap-2">
+                <HeroAction to="/trade?from=ARS&to=USD" label="Comprar" icon="M17 7L7 17M7 9v8h8" />
+                <HeroAction to="/trade?from=USD&to=ARS" label="Vender" icon="M7 17L17 7M9 7h8v8" />
+                <HeroAction to="/trade?from=USD&to=EUR" label="Intercambiar" icon="M4 9h14l-4-4M20 15H6l4 4" />
               </div>
             </Card>
 
