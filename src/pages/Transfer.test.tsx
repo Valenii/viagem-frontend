@@ -56,7 +56,8 @@ describe('Transfer', () => {
     await fillForm(user, 'juan@mail.com', '1000')
     await user.tab()
 
-    expect(screen.getByText('No tenés saldo suficiente en USD')).toBeInTheDocument()
+    expect(screen.getByText(/No tenés saldo suficiente en USD/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Depositar' })).toHaveAttribute('href', '/deposit')
   })
 
   it('con datos válidos pide confirmación con el monto y el email', async () => {
