@@ -112,7 +112,7 @@ export function Transfer() {
         <Card as="section" className="flex max-w-xl flex-col gap-4 p-6">
           <h2 className="text-2xl">¿Estás de acuerdo?</h2>
           <div className="flex flex-col gap-1">
-            <p className="text-lg">{`Vas a enviar ${formatMoney(amountValue, currency)} a ${recipient}.`}</p>
+            <p className="text-lg">{`Vas a enviar ${formatMoney(amountValue, currency)} a ${recipient}`}</p>
             <p className="text-sm text-muted">No se puede deshacer.</p>
           </div>
           <div className="flex flex-wrap gap-2">

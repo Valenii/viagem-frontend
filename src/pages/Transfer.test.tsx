@@ -71,7 +71,7 @@ describe('Transfer', () => {
     await user.click(screen.getByRole('button', { name: 'Continuar' }))
 
     expect(screen.getByRole('heading', { name: '¿Estás de acuerdo?' })).toBeInTheDocument()
-    expect(screen.getByText('Vas a enviar USD 50,00 a juan@mail.com.')).toBeInTheDocument()
+    expect(screen.getByText('Vas a enviar USD 50,00 a juan@mail.com')).toBeInTheDocument()
     expect(screen.getByText('No se puede deshacer.')).toBeInTheDocument()
   })
 
