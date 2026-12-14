@@ -8,13 +8,13 @@ interface ButtonClassOptions {
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-disabled disabled:text-on-disabled disabled:border-transparent'
+  'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-150 active:scale-[0.98] disabled:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-disabled disabled:text-on-disabled disabled:border-transparent'
 
 const variants = {
   primary: 'bg-primary text-on-primary hover:bg-primary-strong',
-  accent: 'bg-accent text-on-accent hover:opacity-90',
+  accent: 'bg-accent text-on-accent hover:brightness-95',
   secondary: 'border border-line-strong bg-surface text-main hover:bg-surface-2',
-  'on-hero': 'bg-hero-sub text-on-hero hover:opacity-90',
+  'on-hero': 'bg-hero-sub text-on-hero hover:bg-hero-line',
 }
 
 const sizes = {

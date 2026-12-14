@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getMe } from '../api/services/auth.ts'
 import { getWalletSummary } from '../api/services/wallet.ts'
@@ -6,9 +5,10 @@ import { Amount } from '../components/ui/Amount.tsx'
 import { ButtonLink } from '../components/ui/ButtonLink.tsx'
 import { Card } from '../components/ui/Card.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
+import { RetryNotice } from '../components/ui/RetryNotice.tsx'
 import { MovementList } from '../components/wallet/MovementList.tsx'
+import { useRequest } from '../hooks/useRequest.ts'
 import type { Currency } from '../types/money.ts'
-import type { WalletSummary } from '../types/wallet.ts'
 
 const currencyNames: Record<Currency, string> = {
   ARS: 'Peso argentino',
@@ -21,25 +21,68 @@ const rateFormatter = new Intl.NumberFormat('es-AR', {
   maximumFractionDigits: 4,
 })
 
-export function Home() {
-  const [firstName, setFirstName] = useState<string>()
-  const [summary, setSummary] = useState<WalletSummary>()
+async function loadDashboard() {
+  const [user, summary] = await Promise.all([getMe(), getWalletSummary()])
+  return { firstName: user.firstName, summary }
+}
 
-  useEffect(() => {
-    getMe()
-      .then((user) => setFirstName(user.firstName))
-      .catch(() => setFirstName(undefined))
-    getWalletSummary().then(setSummary)
-  }, [])
+function HeroAction({ to, label, icon }: { to: string; label: string; icon: string }) {
+  return (
+    <Link
+      to={to}
+      className="group flex flex-col items-center gap-2 rounded-2xl py-1 text-sm font-semibold text-on-hero focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-hero"
+    >
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-hero-sub transition duration-150 group-hover:bg-hero-line group-active:scale-95">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d={icon} />
+        </svg>
+      </span>
+      {label}
+    </Link>
+  )
+}
+
+export function Home() {
+  const { data, error, retry } = useRequest(loadDashboard)
+  const summary = data?.summary
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted">{firstName ? `Hola, ${firstName}` : 'Hola'}</p>
-        <h1 className="text-3xl">Dashboard</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="text-sm text-muted">{data ? `Hola, ${data.firstName}` : 'Hola'}</p>
+          <h1 className="text-3xl">Dashboard</h1>
+        </div>
+        <ButtonLink to="/deposit" variant="accent" className="shrink-0 max-sm:px-4">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Depositar
+        </ButtonLink>
       </div>
 
-      {!summary ? (
+      {error ? (
+        <RetryNotice message={`No pudimos cargar tu billetera. ${error}`} onRetry={retry} />
+      ) : !summary ? (
         <div className="flex justify-center py-12">
           <Loading label="Cargando tu billetera" size="lg" />
         </div>
@@ -49,16 +92,10 @@ export function Home() {
             <Card variant="hero" as="section" className="flex flex-col gap-4 p-6">
               <h2 className="text-sm font-normal text-hero-muted font-sans">Saldo total</h2>
               <Amount value={summary.totalUsd} currency="USD" size="xl" />
-              <div className="flex flex-wrap gap-2">
-                <ButtonLink to="/trade" variant="accent" className="max-sm:px-3.5">
-                  Comprar
-                </ButtonLink>
-                <ButtonLink to="/trade" variant="on-hero" className="max-sm:px-3.5">
-                  Vender
-                </ButtonLink>
-                <ButtonLink to="/trade" variant="on-hero" className="max-sm:px-3.5">
-                  Intercambiar
-                </ButtonLink>
+              <div className="grid grid-cols-3 gap-2">
+                <HeroAction to="/trade?from=ARS&to=USD" label="Comprar" icon="M17 7L7 17M7 9v8h8" />
+                <HeroAction to="/trade?from=USD&to=ARS" label="Vender" icon="M7 17L17 7M9 7h8v8" />
+                <HeroAction to="/trade?from=USD&to=EUR" label="Intercambiar" icon="M4 9h14l-4-4M20 15H6l4 4" />
               </div>
             </Card>
 
@@ -96,7 +133,11 @@ export function Home() {
           <div className="grid gap-5 lg:grid-cols-2">
             <Card as="section" className="flex flex-col gap-3 px-6 py-5">
               <h2 className="text-lg">Últimos movimientos</h2>
-              <MovementList movements={summary.movements} />
+              {summary.movements.length === 0 ? (
+                <p className="py-3 text-sm text-muted">Todavía no hiciste operaciones.</p>
+              ) : (
+                <MovementList movements={summary.movements} />
+              )}
               <Link to="/history" className="text-sm font-semibold text-primary">
                 Ver todo el historial
               </Link>

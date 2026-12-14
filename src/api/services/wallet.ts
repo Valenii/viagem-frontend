@@ -1,42 +1,54 @@
-import type { WalletSummary } from '../../types/wallet.ts'
+import type { Currency } from '../../types/money.ts'
+import type { Movement, Rate, WalletSummary } from '../../types/wallet.ts'
+import { apiClient } from '../client.ts'
 
-const sampleSummary: WalletSummary = {
-  totalUsd: '1000.00',
-  balances: [
-    { currency: 'USD', amount: '654.20', usdValue: '654.20' },
-    { currency: 'EUR', amount: '252.78', usdValue: '278.00' },
-    { currency: 'ARS', amount: '105264.00', usdValue: '67.80' },
-  ],
-  movements: [
-    {
-      id: '3',
-      type: 'INTERCAMBIO',
-      from: { currency: 'USD', amount: '100.00' },
-      to: { currency: 'EUR', amount: '90.93' },
-      date: '2026-11-30T16:20:00-03:00',
-    },
-    {
-      id: '2',
-      type: 'VENTA',
-      from: { currency: 'EUR', amount: '20.00' },
-      to: { currency: 'ARS', amount: '34151.80' },
-      date: '2026-11-30T15:10:00-03:00',
-    },
-    {
-      id: '1',
-      type: 'COMPRA',
-      from: { currency: 'ARS', amount: '465792.00' },
-      to: { currency: 'USD', amount: '300.00' },
-      date: '2026-11-29T14:05:00-03:00',
-    },
-  ],
-  rates: [
-    { from: 'USD', to: 'ARS', value: '1552.64' },
-    { from: 'EUR', to: 'ARS', value: '1707.59' },
-    { from: 'USD', to: 'EUR', value: '0.9093' },
-  ],
+type WalletResponse = {
+  wallet: { id: string; balances: { currency: Currency; amount: number }[] }
+}
+
+const ratePairs: [Currency, Currency][] = [
+  ['USD', 'ARS'],
+  ['EUR', 'ARS'],
+  ['USD', 'EUR'],
+]
+
+export async function getBalances() {
+  const { data } = await apiClient.get<WalletResponse>('/wallet')
+  return data.wallet.balances
+}
+
+async function getRate(from: Currency, to: Currency): Promise<Rate> {
+  const { data } = await apiClient.get<{ rate: number }>('/rates', { params: { from, to } })
+  return { from, to, value: String(data.rate) }
+}
+
+export async function getMovements(limit = 50) {
+  const { data } = await apiClient.get<{ transactions: Movement[]; total: number }>('/transactions', {
+    params: { limit },
+  })
+  return data.transactions
 }
 
 export async function getWalletSummary(): Promise<WalletSummary> {
-  return sampleSummary
+  const [balances, movements, rates] = await Promise.all([
+    getBalances(),
+    getMovements(3),
+    Promise.all(ratePairs.map(([from, to]) => getRate(from, to))),
+  ])
+
+  const unitsPerUsd: Record<Currency, number> = {
+    USD: 1,
+    ARS: Number(rates[0].value),
+    EUR: Number(rates[2].value),
+  }
+  const withUsd = balances.map(({ currency, amount }) => ({
+    currency,
+    amount: amount.toFixed(2),
+    usdValue: (amount / unitsPerUsd[currency]).toFixed(2),
+  }))
+  const totalUsd = balances
+    .reduce((total, { currency, amount }) => total + amount / unitsPerUsd[currency], 0)
+    .toFixed(2)
+
+  return { totalUsd, balances: withUsd, movements, rates }
 }

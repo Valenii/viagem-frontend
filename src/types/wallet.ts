@@ -6,14 +6,19 @@ export type Balance = {
   usdValue: string
 }
 
-export type MovementType = 'COMPRA' | 'VENTA' | 'INTERCAMBIO'
+export type MovementOperation = 'deposit' | 'buy' | 'sell' | 'swap' | 'transfer_sent' | 'transfer_received'
 
 export type Movement = {
   id: string
-  type: MovementType
-  from: { currency: Currency; amount: string }
-  to: { currency: Currency; amount: string }
-  date: string
+  operation: MovementOperation
+  from: Currency | null
+  to: Currency
+  amount: number
+  converted: number | null
+  rate: number | null
+  createdAt: string
+  recipientEmail?: string
+  senderEmail?: string
 }
 
 export type Rate = {

@@ -80,11 +80,20 @@ describe('apiClient', () => {
   })
 
   it('si el back no manda el error, usa un mensaje genérico', async () => {
-    respondWith(500, '<html>Internal Server Error</html>')
+    respondWith(400, '<html>Bad Request</html>')
 
     const error = await requestError()
 
     expect(error.message).toBe('Algo salió mal. Probá de nuevo en un rato.')
+    expect(error.status).toBe(400)
+  })
+
+  it('con un error del servidor muestra un mensaje claro', async () => {
+    respondWith(500, '<html>Internal Server Error</html>')
+
+    const error = await requestError()
+
+    expect(error.message).toBe('Tuvimos un problema en el servidor. Probá de nuevo en unos minutos.')
     expect(error.status).toBe(500)
   })
 

@@ -22,6 +22,7 @@ La billetera reúne el saldo de cada moneda (**ARS, USD y EUR**), muestra la tas
 | Frontend | React + TypeScript + Vite |
 | Estilos | Tailwind CSS v4 |
 | Deploy | Vercel |
+| Emails | Vercel Function + AWS SES |
 | Testing | Vitest |
 | Backend (repo aparte) | Express + TypeScript + PostgreSQL (Railway), JWT |
 
@@ -110,6 +111,38 @@ React Router (modo declarativo): `BrowserRouter` en `src/main.tsx` y las rutas e
 - **Sesión vencida:** si un pedido con token responde 401, se cierra la sesión y se vuelve a Ingresar. Un 401 sin token (por ejemplo, contraseña incorrecta) solo devuelve el error.
 - **Services:** uno por tema en `src/api/services/`. Llaman a `apiClient` y devuelven los datos. Las páginas usan los services, nunca axios.
 - **Tests:** `respondWith(status, data)` y `failWithoutResponse()` (`src/test/apiMock.ts`) simulan las respuestas del back.
+
+## Emails
+
+`api/send-email.ts` es una Vercel Function: Vercel la publica en `/api/send-email` y manda los emails con el SDK de AWS SES. La llama el back después de cada operación, nunca el navegador.
+
+```
+POST /api/send-email
+Authorization: Bearer <EMAIL_FUNCTION_SECRET>
+
+{ "to": "ana@mail.com", "subject": "VIAGEM - Compra confirmada", "text": "..." }
+```
+
+| Respuesta | Cuándo |
+| --- | --- |
+| `200 { messageId }` | SES aceptó el email |
+| `400 { error }` | Falta un dato, el email no es válido, el asunto pasa de 200 caracteres o el texto de 5000 |
+| `401 { error }` | La clave falta o no coincide |
+| `500 { error }` | Faltan variables de entorno |
+| `502 { error }` | SES rechazó el envío o no respondió |
+
+Las variables se cargan en Vercel (Settings → Environment Variables), **sin** el prefijo `VITE_`, porque todo lo que lo lleva queda visible en el navegador:
+
+| Variable | Qué es |
+| --- | --- |
+| `EMAIL_FUNCTION_SECRET` | Clave compartida con el back, larga y al azar |
+| `SES_REGION` | Región de SES (`eu-north-1`) |
+| `SES_ACCESS_KEY_ID` / `SES_SECRET_ACCESS_KEY` | Claves de AWS con permiso solo para enviar emails |
+| `SES_FROM_EMAIL` | Remitente verificado en SES |
+
+- No usan los nombres `AWS_*` porque Vercel corre sobre AWS y define su propia `AWS_REGION`.
+- Mientras SES esté en sandbox, solo llegan a direcciones verificadas.
+- `npm run dev` no levanta la función. Los tests están en `api/send-email.test.ts` y `.vercelignore` evita que Vercel los publique como si fueran otra función.
 
 ## Flujo de trabajo
 

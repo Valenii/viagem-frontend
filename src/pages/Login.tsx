@@ -12,7 +12,7 @@ function cameFromRegister(state: unknown) {
 }
 
 export function Login() {
-  const { signIn } = useAuth()
+  const { signIn, sessionExpired } = useAuth()
   const location = useLocation()
   const registered = cameFromRegister(location.state)
   const [error, setError] = useState<string>()
@@ -31,6 +31,7 @@ export function Login() {
     <div className="flex flex-col gap-6 py-6">
       <h1 className="text-2xl">Ingresar</h1>
       {registered && !error && <Notice>Cuenta creada. Ya podés ingresar.</Notice>}
+      {sessionExpired && !registered && !error && <Notice>Tu sesión venció. Ingresá de nuevo.</Notice>}
       <LoginForm onSubmit={handleSubmit} error={error} />
     </div>
   )

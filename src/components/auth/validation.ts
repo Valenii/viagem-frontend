@@ -4,7 +4,7 @@ export type RegisterFormValues = RegisterValues & { confirmPassword: string }
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function checkPassword(password: string) {
   return {

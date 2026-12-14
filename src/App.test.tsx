@@ -33,6 +33,7 @@ describe('App', () => {
   it.each([
     ['/dashboard', 'Dashboard'],
     ['/trade', 'Operar'],
+    ['/transfer', 'Transferir'],
     ['/history', 'Historial'],
     ['/assistant', 'Asistente'],
   ])('con sesión, en %s muestra la página %s', (path, title) => {
@@ -50,7 +51,7 @@ describe('App', () => {
     expectPage(title)
   })
 
-  it.each(['/dashboard', '/trade', '/history', '/assistant'])('sin sesión, %s lleva a Ingresar', (path) => {
+  it.each(['/dashboard', '/trade', '/transfer', '/history', '/assistant'])('sin sesión, %s lleva a Ingresar', (path) => {
     renderAt(path, { loggedIn: false })
 
     expectPage('Ingresar')

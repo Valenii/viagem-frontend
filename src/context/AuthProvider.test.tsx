@@ -53,6 +53,20 @@ describe('AuthProvider', () => {
 
     expect(result.current.isAuthenticated).toBe(false)
     expect(tokenStorage.get()).toBeNull()
+    expect(result.current.sessionExpired).toBe(true)
+  })
+
+  it('cerrar sesión a mano no la marca como vencida, y volver a ingresar borra la marca', async () => {
+    tokenStorage.set('token-vencido')
+    respondWith(401, { error: 'Token inválido o vencido' })
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    await act(() => apiClient.get('/auth/me').catch(() => {}))
+    act(() => result.current.signIn('token-nuevo'))
+    expect(result.current.sessionExpired).toBe(false)
+
+    act(() => result.current.logout())
+    expect(result.current.sessionExpired).toBe(false)
   })
 
   it('useAuth fuera de AuthProvider avisa con un error', () => {
