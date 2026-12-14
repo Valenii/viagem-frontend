@@ -104,6 +104,19 @@ describe('Transfer', () => {
     expect(screen.getByLabelText('Monto')).toHaveValue('')
   })
 
+  it('al hacer otra transferencia vuelve a pedir los saldos', async () => {
+    getBalances
+      .mockResolvedValueOnce(sampleBalances)
+      .mockResolvedValueOnce([{ currency: 'USD', amount: 604.2 }])
+    const user = await renderTransfer()
+    await fillForm(user, 'juan@mail.com', '50')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    await user.click(screen.getByRole('button', { name: 'Confirmar y enviar' }))
+    await user.click(await screen.findByRole('button', { name: 'Hacer otra transferencia' }))
+
+    expect(await screen.findByText('Disponible: USD 604,20')).toBeInTheDocument()
+  })
+
   it('si el back falla vuelve al formulario y muestra su mensaje', async () => {
     sendTransfer.mockRejectedValueOnce(new ApiError('No existe un usuario con ese correo electrónico', 404))
     const user = await renderTransfer()

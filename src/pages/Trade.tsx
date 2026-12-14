@@ -102,6 +102,11 @@ export function Trade() {
     }
   }
 
+  function handleAgain() {
+    dispatch({ type: 'reset' })
+    retry()
+  }
+
   const converted = amount !== null && state.preview ? formatMoney(state.preview.converted, state.to).replace(`${state.to} `, '') : '—'
   const canConfirm = amount !== null && Boolean(state.preview) && !state.previewLoading && state.status === 'editing'
 
@@ -115,7 +120,7 @@ export function Trade() {
       </div>
 
       {state.status === 'done' && state.result ? (
-        <TradeDone result={state.result} onAgain={() => dispatch({ type: 'reset' })} />
+        <TradeDone result={state.result} onAgain={handleAgain} />
       ) : (state.status === 'reviewing' || state.status === 'confirming') && state.preview ? (
         <TradeReview
           preview={state.preview}

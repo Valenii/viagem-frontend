@@ -82,6 +82,7 @@ export function Transfer() {
     setSendError(undefined)
     setResult(undefined)
     setStep('form')
+    retry()
   }
 
   return (
