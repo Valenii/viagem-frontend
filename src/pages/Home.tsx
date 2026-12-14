@@ -133,7 +133,11 @@ export function Home() {
           <div className="grid gap-5 lg:grid-cols-2">
             <Card as="section" className="flex flex-col gap-3 px-6 py-5">
               <h2 className="text-lg">Últimos movimientos</h2>
-              <MovementList movements={summary.movements} />
+              {summary.movements.length === 0 ? (
+                <p className="py-3 text-sm text-muted">Todavía no hiciste operaciones.</p>
+              ) : (
+                <MovementList movements={summary.movements} />
+              )}
               <Link to="/history" className="text-sm font-semibold text-primary">
                 Ver todo el historial
               </Link>
