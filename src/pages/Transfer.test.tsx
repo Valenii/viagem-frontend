@@ -71,7 +71,7 @@ describe('Transfer', () => {
     await user.click(screen.getByRole('button', { name: 'Continuar' }))
 
     expect(screen.getByRole('heading', { name: '¿Estás de acuerdo?' })).toBeInTheDocument()
-    expect(screen.getByText('Vas a enviar USD 50,00 a juan@mail.com.')).toBeInTheDocument()
+    expect(screen.getByText('Vas a enviar USD 50,00 a juan@mail.com')).toBeInTheDocument()
     expect(screen.getByText('No se puede deshacer.')).toBeInTheDocument()
   })
 
@@ -102,6 +102,19 @@ describe('Transfer', () => {
 
     expect(screen.getByLabelText('Email del destinatario')).toHaveValue('')
     expect(screen.getByLabelText('Monto')).toHaveValue('')
+  })
+
+  it('al hacer otra transferencia vuelve a pedir los saldos', async () => {
+    getBalances
+      .mockResolvedValueOnce(sampleBalances)
+      .mockResolvedValueOnce([{ currency: 'USD', amount: 604.2 }])
+    const user = await renderTransfer()
+    await fillForm(user, 'juan@mail.com', '50')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    await user.click(screen.getByRole('button', { name: 'Confirmar y enviar' }))
+    await user.click(await screen.findByRole('button', { name: 'Hacer otra transferencia' }))
+
+    expect(await screen.findByText('Disponible: USD 604,20')).toBeInTheDocument()
   })
 
   it('si el back falla vuelve al formulario y muestra su mensaje', async () => {

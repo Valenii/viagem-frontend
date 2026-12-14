@@ -130,6 +130,22 @@ describe('Trade', () => {
     expect(screen.getByLabelText('Pagás')).toHaveValue('')
   })
 
+  it('al hacer otra operación vuelve a pedir los saldos', async () => {
+    getBalances.mockResolvedValueOnce(sampleBalances).mockResolvedValueOnce([
+      { currency: 'USD', amount: 554.2 },
+      { currency: 'ARS', amount: 260528 },
+    ])
+    const user = renderTrade('?from=USD&to=ARS')
+    await screen.findByText('Disponible: USD 654,20')
+    await typeAmount(user, '100')
+    await screen.findByText('155.264,00')
+    await user.click(screen.getByRole('button', { name: 'Continuar' }))
+    await user.click(screen.getByRole('button', { name: 'Confirmar venta' }))
+    await user.click(await screen.findByRole('button', { name: 'Hacer otra operación' }))
+
+    expect(await screen.findByText('Disponible: USD 554,20')).toBeInTheDocument()
+  })
+
   it('si la tasa cambió, muestra la nueva vista previa para confirmar de nuevo', async () => {
     const newPreview = {
       from: 'USD',
