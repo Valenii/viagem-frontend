@@ -1,17 +1,16 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/errors.ts'
+import { sampleBalances, sampleDeposit } from '../test/sampleWallet.ts'
 import { Deposit } from './Deposit.tsx'
 
 const sendDeposit = vi.hoisted(() => vi.fn())
+const getBalances = vi.hoisted(() => vi.fn())
 
-vi.mock('../api/services/deposit.ts', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../api/services/deposit.ts')>()
-  sendDeposit.mockImplementation(actual.sendDeposit)
-  return { ...actual, sendDeposit }
-})
+vi.mock('../api/services/wallet.ts', () => ({ getBalances }))
+vi.mock('../api/services/deposit.ts', () => ({ sendDeposit }))
 
 async function renderDeposit() {
   render(
@@ -25,6 +24,11 @@ async function renderDeposit() {
 }
 
 describe('Deposit', () => {
+  beforeEach(() => {
+    getBalances.mockResolvedValue(sampleBalances)
+    sendDeposit.mockImplementation(sampleDeposit)
+  })
+
   it('muestra el formulario con USD, el saldo y el aviso de plata de prueba', async () => {
     await renderDeposit()
 

@@ -17,3 +17,12 @@ export function failWithoutResponse() {
     throw new AxiosError('Network Error', AxiosError.ERR_NETWORK, config)
   }
 }
+
+export function respondByUrl(responses: Record<string, unknown>) {
+  apiClient.defaults.adapter = async (config) => {
+    const { from, to } = config.params ?? {}
+    const key = from ? `${config.url}?from=${from}&to=${to}` : String(config.url)
+    if (!(key in responses)) throw new AxiosError(`Sin respuesta para ${key}`)
+    return { data: responses[key], status: 200, statusText: '', headers: {}, config }
+  }
+}

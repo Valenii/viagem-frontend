@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { toApiError } from '../api/errors.ts'
 import { sendDeposit } from '../api/services/deposit.ts'
-import { getWalletSummary } from '../api/services/wallet.ts'
+import { getBalances } from '../api/services/wallet.ts'
 import { parseAmount, validateAmount } from '../components/trade/validateAmount.ts'
 import { AmountField } from '../components/ui/AmountField.tsx'
 import { Button } from '../components/ui/Button.tsx'
@@ -18,8 +18,7 @@ import type { Currency } from '../types/money.ts'
 type Step = 'form' | 'confirm' | 'done'
 
 async function loadBalances() {
-  const summary = await getWalletSummary()
-  return summary.balances
+  return getBalances()
 }
 
 export function Deposit() {

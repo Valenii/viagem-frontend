@@ -1,17 +1,17 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/errors.ts'
+import { sampleBalances, sampleConfirmTrade, samplePreview } from '../test/sampleWallet.ts'
 import { Trade } from './Trade.tsx'
 
 const confirmTrade = vi.hoisted(() => vi.fn())
+const getBalances = vi.hoisted(() => vi.fn())
+const getPreview = vi.hoisted(() => vi.fn())
 
-vi.mock('../api/services/trade.ts', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../api/services/trade.ts')>()
-  confirmTrade.mockImplementation(actual.confirmTrade)
-  return { ...actual, confirmTrade }
-})
+vi.mock('../api/services/wallet.ts', () => ({ getBalances }))
+vi.mock('../api/services/trade.ts', () => ({ getPreview, confirmTrade }))
 
 function renderTrade(search = '') {
   render(
@@ -27,6 +27,12 @@ async function typeAmount(user: ReturnType<typeof userEvent.setup>, amount: stri
 }
 
 describe('Trade', () => {
+  beforeEach(() => {
+    getBalances.mockResolvedValue(sampleBalances)
+    getPreview.mockImplementation(samplePreview)
+    confirmTrade.mockImplementation(sampleConfirmTrade)
+  })
+
   it('sin monedas en la dirección arranca como compra de dólares con pesos', async () => {
     renderTrade()
 
