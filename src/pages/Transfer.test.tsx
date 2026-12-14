@@ -1,17 +1,16 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/errors.ts'
+import { sampleBalances, sampleTransfer } from '../test/sampleWallet.ts'
 import { Transfer } from './Transfer.tsx'
 
 const sendTransfer = vi.hoisted(() => vi.fn())
+const getBalances = vi.hoisted(() => vi.fn())
 
-vi.mock('../api/services/transfer.ts', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../api/services/transfer.ts')>()
-  sendTransfer.mockImplementation(actual.sendTransfer)
-  return { ...actual, sendTransfer }
-})
+vi.mock('../api/services/wallet.ts', () => ({ getBalances }))
+vi.mock('../api/services/transfer.ts', () => ({ sendTransfer }))
 
 async function renderTransfer() {
   render(
@@ -30,6 +29,11 @@ async function fillForm(user: ReturnType<typeof userEvent.setup>, email: string,
 }
 
 describe('Transfer', () => {
+  beforeEach(() => {
+    getBalances.mockResolvedValue(sampleBalances)
+    sendTransfer.mockImplementation(sampleTransfer)
+  })
+
   it('muestra el formulario y el saldo disponible', async () => {
     await renderTransfer()
 
