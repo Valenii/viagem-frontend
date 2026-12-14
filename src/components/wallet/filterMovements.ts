@@ -1,20 +1,18 @@
 import type { Currency } from '../../types/money.ts'
-import type { Movement, MovementType } from '../../types/wallet.ts'
+import type { Movement, MovementOperation } from '../../types/wallet.ts'
 
 export type MovementFilters = {
-  type: MovementType | 'ALL'
+  operation: MovementOperation | 'ALL'
   currency: Currency | 'ALL'
 }
 
-export const noFilters: MovementFilters = { type: 'ALL', currency: 'ALL' }
+export const noFilters: MovementFilters = { operation: 'ALL', currency: 'ALL' }
 
 export function filterMovements(movements: Movement[], filters: MovementFilters) {
   return movements.filter((movement) => {
-    const matchesType = filters.type === 'ALL' || movement.type === filters.type
+    const matchesOperation = filters.operation === 'ALL' || movement.operation === filters.operation
     const matchesCurrency =
-      filters.currency === 'ALL' ||
-      movement.from.currency === filters.currency ||
-      movement.to.currency === filters.currency
-    return matchesType && matchesCurrency
+      filters.currency === 'ALL' || movement.from === filters.currency || movement.to === filters.currency
+    return matchesOperation && matchesCurrency
   })
 }

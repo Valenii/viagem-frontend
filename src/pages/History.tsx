@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getWalletSummary } from '../api/services/wallet.ts'
+import { getMovements } from '../api/services/wallet.ts'
 import { Button } from '../components/ui/Button.tsx'
 import { Card } from '../components/ui/Card.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
@@ -15,15 +15,17 @@ import { currencyOptions as walletCurrencies } from '../components/wallet/curren
 import { useRequest } from '../hooks/useRequest.ts'
 
 async function loadMovements() {
-  const summary = await getWalletSummary()
-  return summary.movements
+  return getMovements()
 }
 
 const typeOptions: DropdownOption[] = [
   { value: 'ALL', label: 'Todas' },
-  { value: 'COMPRA', label: 'Compra' },
-  { value: 'VENTA', label: 'Venta' },
-  { value: 'INTERCAMBIO', label: 'Intercambio' },
+  { value: 'buy', label: 'Compra' },
+  { value: 'sell', label: 'Venta' },
+  { value: 'swap', label: 'Intercambio' },
+  { value: 'deposit', label: 'Depósito' },
+  { value: 'transfer_sent', label: 'Transferencia enviada' },
+  { value: 'transfer_received', label: 'Transferencia recibida' },
 ]
 
 const currencyOptions: DropdownOption[] = [{ value: 'ALL', label: 'Todas' }, ...walletCurrencies]
@@ -38,7 +40,7 @@ export function History() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl">Historial</h1>
-        <p className="text-sm text-muted">Todas tus compras, ventas e intercambios</p>
+        <p className="text-sm text-muted">Todos tus movimientos</p>
       </div>
 
       {error ? (
@@ -57,8 +59,10 @@ export function History() {
             <Dropdown
               label="Tipo de operación"
               options={typeOptions}
-              value={filters.type}
-              onChange={(type) => setFilters({ ...filters, type: type as MovementFilters['type'] })}
+              value={filters.operation}
+              onChange={(operation) =>
+                setFilters({ ...filters, operation: operation as MovementFilters['operation'] })
+              }
             />
             <Dropdown
               label="Moneda"
