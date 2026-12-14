@@ -2,7 +2,7 @@ import { useEffect, useReducer, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { toApiError } from '../api/errors.ts'
 import { confirmTrade, getPreview } from '../api/services/trade.ts'
-import { getWalletSummary } from '../api/services/wallet.ts'
+import { getBalances } from '../api/services/wallet.ts'
 import { TradeDetail } from '../components/trade/TradeDetail.tsx'
 import { TradeDone } from '../components/trade/TradeDone.tsx'
 import { TradeReview } from '../components/trade/TradeReview.tsx'
@@ -38,8 +38,7 @@ function previewFromConflict(data: unknown): TradePreview | undefined {
 }
 
 async function loadBalances() {
-  const summary = await getWalletSummary()
-  return summary.balances
+  return getBalances()
 }
 
 export function Trade() {

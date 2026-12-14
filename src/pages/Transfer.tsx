@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { toApiError } from '../api/errors.ts'
 import { sendTransfer } from '../api/services/transfer.ts'
-import { getWalletSummary } from '../api/services/wallet.ts'
+import { getBalances } from '../api/services/wallet.ts'
 import { EMAIL_PATTERN } from '../components/auth/validation.ts'
 import { parseAmount, validateAmount } from '../components/trade/validateAmount.ts'
 import { withDepositLink } from '../components/deposit/withDepositLink.tsx'
@@ -23,8 +23,7 @@ type Step = 'form' | 'confirm' | 'done'
 const untouched = { email: false, amount: false }
 
 async function loadBalances() {
-  const summary = await getWalletSummary()
-  return summary.balances
+  return getBalances()
 }
 
 function validateRecipient(email: string) {
