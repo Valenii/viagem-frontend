@@ -6,7 +6,6 @@ import { Assistant } from './Assistant.tsx'
 
 const sendMessage = vi.hoisted(() => vi.fn())
 
-// Respuestas falsas del back, según la pregunta.
 const fakeReplies: Record<string, string> = {
   '¿Cómo deposito?': 'Andá a Depositar, elegí la moneda y el monto.',
   '¿Y en euros?': 'Elegí EUR como moneda.',
