@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { toApiError } from '../api/errors.ts'
 import { MAX_HISTORY, MAX_MESSAGE_LENGTH, sendMessage } from '../api/services/chat.ts'
+import { AiBadge } from '../components/chat/AiBadge.tsx'
 import { ChatBubble } from '../components/chat/ChatBubble.tsx'
 import { ViagiAvatar } from '../components/chat/ViagiAvatar.tsx'
 import { ViagiName } from '../components/chat/ViagiName.tsx'
@@ -77,12 +78,7 @@ export function Assistant() {
           <div className="flex flex-col">
             <span className="flex flex-wrap items-center gap-2">
               <ViagiName className="text-xl" />
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-on-primary-soft">
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 2c.8 4.6 3.4 7.2 8 8-4.6.8-7.2 3.4-8 8-.8-4.6-3.4-7.2-8-8 4.6-.8 7.2-3.4 8-8z" />
-                </svg>
-                Asistente con IA
-              </span>
+              <AiBadge />
             </span>
             <span className="text-xs text-muted">Tu billetera viajera</span>
           </div>
