@@ -5,7 +5,6 @@ import { ApiError } from '../errors.ts'
 export const MAX_MESSAGE_LENGTH = 500
 export const MAX_HISTORY = 6
 
-// Si falla Gemini, el back prueba con el respaldo: puede tardar más que el resto de la API.
 const CHAT_TIMEOUT_MS = 25000
 
 const UNAVAILABLE_MESSAGE = 'El asistente no está disponible ahora. Probá de nuevo en unos minutos.'
