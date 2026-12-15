@@ -53,7 +53,7 @@ export function ThemeToggle({ variant = 'icon' }: ThemeToggleProps) {
       <button
         type="button"
         onClick={toggle}
-        className={`inline-flex h-11 items-center gap-2 rounded-full bg-hero-sub px-4 text-sm font-semibold text-on-hero ${focusRing}`}
+        className={`inline-flex h-11 items-center gap-3 rounded-full bg-glass-pill px-4 text-sm font-semibold text-main ${focusRing}`}
       >
         {icon}
         {isDark ? 'Modo claro' : 'Modo oscuro'}

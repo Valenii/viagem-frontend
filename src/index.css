@@ -31,6 +31,12 @@
   --error-soft: #ffe3e0;
   --on-error-soft: #8a1c14;
   --warning: #955800;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-line: rgba(85, 40, 111, 0.14);
+  --glass-pill: rgba(85, 40, 111, 0.11);
+  --glass-active: #3e1c52;
+  --glass-shadow: 0 10px 28px rgba(62, 28, 82, 0.16);
+  --highlight: #55286f;
   color-scheme: light;
 }
 
@@ -62,6 +68,12 @@
   --success: #4cc38a;
   --error: #ff7a6e;
   --warning: #f2b53c;
+  --glass: rgba(38, 28, 46, 0.62);
+  --glass-line: rgba(255, 255, 255, 0.1);
+  --glass-pill: rgba(255, 255, 255, 0.13);
+  --glass-active: #f4eff7;
+  --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --highlight: #c5f26b;
   color-scheme: dark;
 }
 
@@ -94,6 +106,12 @@
     --success: #4cc38a;
     --error: #ff7a6e;
     --warning: #f2b53c;
+    --glass: rgba(38, 28, 46, 0.62);
+    --glass-line: rgba(255, 255, 255, 0.1);
+    --glass-pill: rgba(255, 255, 255, 0.13);
+    --glass-active: #f4eff7;
+    --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    --highlight: #c5f26b;
     color-scheme: dark;
   }
 }
@@ -130,6 +148,12 @@
   --color-error-soft: var(--error-soft);
   --color-on-error-soft: var(--on-error-soft);
   --color-warning: var(--warning);
+  --color-glass: var(--glass);
+  --color-glass-line: var(--glass-line);
+  --color-glass-pill: var(--glass-pill);
+  --color-glass-active: var(--glass-active);
+  --shadow-glass: var(--glass-shadow);
+  --color-highlight: var(--highlight);
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -145,5 +169,42 @@
   h2,
   h3 {
     @apply font-display font-extrabold;
+  }
+}
+
+.nav-pill {
+  transition:
+    translate 380ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 150ms ease;
+}
+
+@keyframes nav-stretch-a {
+  40% {
+    scale: 1.12 0.9;
+  }
+}
+
+@keyframes nav-stretch-b {
+  40% {
+    scale: 1.12 0.9;
+  }
+}
+
+@keyframes nav-stretch-y-a {
+  40% {
+    scale: 0.96 1.12;
+  }
+}
+
+@keyframes nav-stretch-y-b {
+  40% {
+    scale: 0.96 1.12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill {
+    transition: none;
+    animation: none !important;
   }
 }
