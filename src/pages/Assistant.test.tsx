@@ -1,15 +1,30 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/errors.ts'
 import { Assistant } from './Assistant.tsx'
 
 const sendMessage = vi.hoisted(() => vi.fn())
 
+// Respuestas falsas del back, según la pregunta.
+const fakeReplies: Record<string, string> = {
+  '¿Cómo deposito?': 'Andá a Depositar, elegí la moneda y el monto.',
+  '¿Y en euros?': 'Elegí EUR como moneda.',
+  '¿Qué es la vista previa?': 'Antes de confirmar ves la tasa de ese momento y cuánto recibís.',
+}
+
 vi.mock('../api/services/chat.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/services/chat.ts')>()
-  sendMessage.mockImplementation(actual.sendMessage)
   return { ...actual, sendMessage }
+})
+
+beforeEach(() => {
+  sendMessage.mockReset()
+  sendMessage.mockImplementation(async (message: string) =>
+    message in fakeReplies
+      ? { reply: fakeReplies[message], outOfScope: false }
+      : { reply: 'Solo puedo ayudarte con Viagem: depositar, operar, transferir, tasas y tu historial. ¿Querés saber algo de eso?', outOfScope: true },
+  )
 })
 
 function renderAssistant() {
