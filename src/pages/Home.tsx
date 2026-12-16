@@ -7,6 +7,7 @@ import { Card } from '../components/ui/Card.tsx'
 import { Loading } from '../components/ui/Loading.tsx'
 import { RetryNotice } from '../components/ui/RetryNotice.tsx'
 import { MovementList } from '../components/wallet/MovementList.tsx'
+import { RateChart } from '../components/wallet/RateChart.tsx'
 import { useRequest } from '../hooks/useRequest.ts'
 import type { Currency } from '../types/money.ts'
 
@@ -163,6 +164,8 @@ export function Home() {
               </ul>
             </Card>
           </div>
+
+          <RateChart />
         </>
       )}
     </div>

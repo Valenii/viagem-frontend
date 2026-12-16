@@ -4,13 +4,14 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { AppLayout } from './AppLayout.tsx'
 
-function renderAppLayout() {
+function renderAppLayout(path = '/') {
   const onLogout = vi.fn()
   render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route element={<AppLayout onLogout={onLogout} />}>
           <Route path="/" element={<p>Página de prueba</p>} />
+          <Route path="/trade" element={<p>Operar</p>} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -38,5 +39,20 @@ describe('AppLayout', () => {
     const [logoutButton] = screen.getAllByRole('button', { name: 'Cerrar sesión' })
     await userEvent.click(logoutButton)
     expect(onLogout).toHaveBeenCalledTimes(1)
+  })
+
+  it('la píldora de la barra se ubica en la sección activa', () => {
+    renderAppLayout('/trade')
+    const nav = screen.getByRole('navigation', { name: 'Navegación principal' })
+    const pill = nav.querySelector('.nav-pill') as HTMLElement
+    expect(pill.style.translate).toMatch(/^100%/)
+    expect(pill.style.opacity).toBe('1')
+  })
+
+  it('sin sección activa la píldora no se ve', () => {
+    renderAppLayout()
+    const nav = screen.getByRole('navigation', { name: 'Navegación principal' })
+    const pill = nav.querySelector('.nav-pill') as HTMLElement
+    expect(pill.style.opacity).toBe('0')
   })
 })

@@ -1,5 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { AiBadge } from '../components/chat/AiBadge.tsx'
+import { ViagiAvatar } from '../components/chat/ViagiAvatar.tsx'
+import { ViagiName } from '../components/chat/ViagiName.tsx'
 import { ButtonLink } from '../components/ui/ButtonLink.tsx'
 import { Card } from '../components/ui/Card.tsx'
 import { Logo } from '../components/ui/Logo.tsx'
@@ -159,21 +162,31 @@ export function Landing() {
 
         <section className="mx-auto grid w-full max-w-6xl gap-8 px-4 lg:grid-cols-2 lg:items-center lg:px-8">
           <div className="flex flex-col gap-3">
-            <h2 className="text-2xl lg:text-3xl">Tu asistente de viaje</h2>
+            <div className="flex items-center gap-3">
+              <ViagiAvatar size={56} />
+              <AiBadge />
+            </div>
+            <h2 className="text-2xl lg:text-3xl">
+              Conocé a <ViagiName />, tu billetera viajera
+            </h2>
             <p className="text-muted">
-              Un asistente con inteligencia artificial que responde tus dudas sobre monedas y
-              operaciones, cuando lo necesites.
+              Viagi te explica cómo usar Viagem: depositar, comprar, vender, transferir y entender las tasas. Usa IA, así
+              que puede equivocarse, y nunca ve ni mueve tu plata.
             </p>
             <p className="text-muted">Y después de cada operación, te llega el comprobante por email.</p>
           </div>
           <Card className="flex flex-col gap-3 p-6">
-            <p className="sr-only">Ejemplo de conversación con el asistente</p>
+            <p className="sr-only">Ejemplo de conversación con Viagi</p>
             <p className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary px-4 py-3 text-on-primary">
-              ¿Cuánto son 50 euros en pesos?
+              ¿Cómo compro dólares?
             </p>
-            <p className="max-w-[85%] self-start rounded-2xl rounded-bl-sm bg-surface-2 px-4 py-3 text-main">
-              Te lo calculo con la cotización de hoy y te muestro cuánto recibís antes de confirmar.
-            </p>
+            <div className="flex max-w-[90%] items-end gap-2 self-start">
+              <ViagiAvatar size={28} />
+              <p className="rounded-2xl rounded-bl-sm bg-surface-2 px-4 py-3 text-main">
+                Andá a Operar, elegí pagar con pesos y recibir dólares, y poné el monto. Antes de confirmar ves la tasa y
+                cuánto recibís.
+              </p>
+            </div>
           </Card>
         </section>
 

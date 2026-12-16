@@ -32,7 +32,7 @@ describe('Landing', () => {
     for (const title of [
       'Por qué Viagem',
       'Cómo funciona',
-      'Tu asistente de viaje',
+      'Conocé a Viagi, tu billetera viajera',
       'Tu próximo viaje empieza acá',
     ]) {
       expect(screen.getByRole('heading', { level: 2, name: title })).toBeInTheDocument()

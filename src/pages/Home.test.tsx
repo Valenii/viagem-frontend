@@ -5,6 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { failWithoutResponse, respondByUrl } from '../test/apiMock.ts'
 import { Home } from './Home.tsx'
 
+vi.mock('../api/services/rateHistory.ts', () => ({
+  HISTORY_DAYS: 30,
+  getRateHistory: vi.fn(async () => [
+    { date: '2026-11-15', rate: 1546.54 },
+    { date: '2026-12-15', rate: 1629.45 },
+  ]),
+}))
+
 const meResponse = {
   user: { id: '1', firstName: 'Ana', lastName: 'Pérez', email: 'ana@mail.com' },
 }
