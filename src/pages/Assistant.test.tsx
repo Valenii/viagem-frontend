@@ -42,7 +42,7 @@ describe('Assistant', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Asistente' })).toBeInTheDocument()
     expect(conversation().getByText(/Soy Viagi, tu billetera viajera/)).toBeInTheDocument()
     expect(screen.getByText('Asistente con IA')).toBeInTheDocument()
-    expect(screen.getByText('Viagi usa IA y puede equivocarse. No ve ni mueve tu plata.')).toBeInTheDocument()
+    expect(screen.getByText('Viagi usa IA y puede equivocarse. Ve tus saldos y movimientos, pero no mueve tu plata.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '¿Cómo compro dólares?' })).toBeInTheDocument()
   })
 
