@@ -161,6 +161,7 @@ git push -u origin feature/login
 
 ## Equipo
 
-- Frontend: _(completar)_
-- Frontend: _(completar)_
-- Backend: _(completar)_
+- Frontend: Valentina Ferreyra
+- Frontend: Mateo Giussano
+- Backend: Martina Ferreyra
+- Backend: Florencia Narvaez
