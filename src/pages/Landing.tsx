@@ -170,8 +170,8 @@ export function Landing() {
               Conocé a <ViagiName />, tu billetera viajera
             </h2>
             <p className="text-muted">
-              Viagi te explica cómo usar Viagem: depositar, comprar, vender, transferir y entender las tasas. Usa IA, así
-              que puede equivocarse, y nunca ve ni mueve tu plata.
+              Viagi te explica cómo usar Viagem, te dice cuánto tenés en cada moneda y te cuenta tus últimos movimientos.
+              Usa IA, así que puede equivocarse, y nunca mueve tu plata.
             </p>
             <p className="text-muted">Y después de cada operación, te llega el comprobante por email.</p>
           </div>

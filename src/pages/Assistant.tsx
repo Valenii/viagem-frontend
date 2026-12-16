@@ -69,7 +69,7 @@ export function Assistant() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
         <h1 className="text-3xl">Asistente</h1>
-        <p className="text-sm text-muted">Preguntá cómo usar Viagem. No tengo acceso a los datos de tu cuenta.</p>
+        <p className="text-sm text-muted">Preguntale cómo usar Viagem, cuánto tenés o cuáles fueron tus últimos movimientos.</p>
       </div>
 
       <Card as="section" className="flex max-w-2xl flex-col gap-4 p-4 sm:p-6">
@@ -127,7 +127,7 @@ export function Assistant() {
             <path d="M12 11v5" />
             <path d="M12 8h.01" />
           </svg>
-          Viagi usa IA y puede equivocarse. No ve ni mueve tu plata.
+          Viagi usa IA y puede equivocarse. Ve tus saldos y movimientos, pero no mueve tu plata.
         </p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-2">
